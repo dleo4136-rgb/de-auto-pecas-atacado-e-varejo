@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DE AUTO PEÇAS ATACADO E VAREJO - PRODUTOS</title>
+<!-- CONFIGURAÇÕES DE PWA (ESTILO APLICATIVO NATIVO NO CELULAR E PC) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DE Auto Peças">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-app.png">
+<!-- BIBLIOTECA OFICIAL SUPABASE JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #062147;
+    --navy-soft: #1e3a5f;
+    --text-main: #0f294a;
+    --text-sec: #334155;
+    --muted: #64748b;
+    --page-bg: #f1f4f8;
+    --top-tabs-bg: #e9eff6;
+    --cream: #f4f1ea;
+    --white: #ffffff;
+    --surface: #f6f8fb;
+    --thead-bg: #eef2f6;
+    --blue: #2563eb;
+    --blue-soft: #3b6fd8;
+    --blue-tint: #f0f5fc;
+    --border: #d0d7e2;
+    --border-light: #e4e9f0;
+    --red: #b91c1c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--page-bg);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    text-transform: uppercase;
+  }
+
+  input, select, button {
+    font-family: inherit;
+    text-transform: uppercase;
+  }
+
+  svg.ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ico-nav {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ico-lg {
+    width: 32px;
+    height: 32px;
+    stroke: #94a3b8;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* BEIRADA SUPERIOR FINA AZUL-MARINHO */
+  .app-topbar {
+    height: 34px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--navy-soft);
+    flex-shrink: 0;
+    z-index: 130;
+  }
+
+  /* CORPO PRINCIPAL ABAIXO DA BEIRADA SUPERIOR */
+  .app-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  /* 1. BARRA LATERAL ESTREITA RETRÁTIL COM SETA */
+  .sidebar {
+    width: 56px;
+    flex-shrink: 0;
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--navy-soft);
+    z-index: 120;
+    transition: width 0.2s ease;
+  }
+  .sidebar.open {
+    width: 196px;
+  }
+  .sidebar-top {
+    height: 44px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  .sidebar.open .sidebar-top {
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .sidebar-brand {
+    display: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sidebar.open .sidebar-brand {
+    display: block;
+  }
+  .sidebar-toggle {
+    width: 32px;
+    height: 30px;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sidebar-toggle:hover {
+    background: rgba(255,255,255,0.16);
+  }
+  .sidebar-toggle svg {
+    transition: transform 0.2s ease;
+  }
+  .sidebar.open .sidebar-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .sidebar-nav::-webkit-scrollbar { display: none; }
+  .nav-item {
+    width: 100%;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255,255,255,0.78);
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar.open .nav-item {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+  .nav-label {
+    display: none;
+  }
+  .sidebar.open .nav-label {
+    display: inline;
+  }
+  .nav-item:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+  }
+  .nav-item.active {
+    background: rgba(255,255,255,0.14);
+    color: var(--white);
+    border-left-color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* 2. ÁREA DE TRABALHO À DIREITA DA BARRA LATERAL */
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--page-bg);
+  }
+
+  /* BARRA SUPERIOR DE ABAS */
+  .top-tabs-bar {
+    height: 44px;
+    background: var(--top-tabs-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    z-index: 115;
+  }
+  .top-tabs-bar::-webkit-scrollbar { display: none; }
+  .top-tab {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-sec);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(6, 33, 71, 0.04);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .top-tab:hover {
+    border-color: #94a3b8;
+    color: var(--navy);
+  }
+  .top-tab.active {
+    border-color: var(--blue-soft);
+    background: var(--blue-tint);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  /* CORPO DA ÁREA DE TRABALHO */
+  .workspace-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .main-area {
+    flex: 1;
+    width: 100%;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-row h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--navy);
+  }
+
+  .btn-back-all {
+    background: var(--white);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-back-all.show { display: inline-flex; }
+  .btn-back-all:hover { background: var(--surface); border-color: var(--navy-soft); }
+
+  .count-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sec);
+  }
+
+  /* CAMPO DE BUSCA */
+  .search-box {
+    background: var(--white);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input-wrap .ico-search {
+    position: absolute;
+    left: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-input-wrap input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    color: var(--text-main);
+    background: var(--surface);
+  }
+  .search-input-wrap input:focus {
+    border-color: var(--blue-soft);
+    background: var(--white);
+  }
+
+  /* BOTÕES */
+  .btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-main);
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover {
+    background: var(--surface);
+    border-color: #94a3b8;
+  }
+  .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .btn-primary {
+    background: var(--blue-soft);
+    border-color: var(--blue-soft);
+    color: var(--white);
+  }
+  .btn-primary:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .btn-danger-text:hover {
+    color: var(--red);
+    border-color: #e2a8a8;
+    background: #fdf6f6;
+  }
+
+  /* TABELA */
+  .table-wrap {
+    flex: 1;
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--thead-bg);
+    color: var(--text-sec);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 10px 14px;
+    z-index: 5;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    background: var(--white);
+  }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr.selected { background: var(--blue-tint); }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-sec);
+    vertical-align: middle;
+  }
+  .td-cod {
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .td-desc {
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .td-preco {
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .td-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .td-sub-sim {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--navy-soft);
+    margin-top: 2px;
+  }
+
+  .thumb-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .thumb-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  /* RODAPÉ FIXO */
+  .footer-bar {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .footer-btns {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .sel-text {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sel-text strong {
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  /* MODAL DO PRODUTO */
+  .overlay-workspace {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 100;
+    flex-direction: column;
+  }
+  .overlay-workspace.open { display: flex; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 33, 71, 0.38);
+    z-index: 160;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+  }
+  .overlay.open { display: flex; }
+
+  .card-modal.fullscreen {
+    background: var(--page-bg);
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-modal.compact {
+    background: var(--white);
+    width: 94%;
+    max-width: 620px;
+    max-height: 88dvh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(6, 33, 71, 0.16);
+  }
+
+  .card-head {
+    background: var(--white);
+    color: var(--navy);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .btn-head-close {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-head-close:hover { background: var(--thead-bg); border-color: #94a3b8; }
+
+  .card-body {
+    flex: 1;
+    padding: 18px 20px;
+    overflow-y: auto;
+    background: var(--page-bg);
+  }
+  .card-body.compact-body {
+    background: var(--white);
+    padding: 16px 18px;
+  }
+
+  .full-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  /* QUADRO DE FOTO */
+  .top-prod-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .photo-card {
+    width: 180px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .photo-box {
+    width: 180px;
+    height: 180px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    padding: 12px;
+  }
+  .photo-box:hover { border-color: var(--navy-soft); }
+  .photo-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-box span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .photo-actions {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .btn-foto {
+    flex: 1;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn-foto:hover { background: var(--thead-bg); border-color: #94a3b8; }
+  .btn-foto-rm {
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-foto-rm:hover {
+    color: var(--red);
+    border-color: #e2a8a8;
+    background: #fdf6f6;
+  }
+
+  /* VISUALIZAÇÃO DE DADOS */
+  .info-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .info-cell {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+  .info-cell small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .info-cell strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+    margin-top: 3px;
+    word-break: break-word;
+  }
+  .info-cell.key {
+    background: var(--thead-bg);
+    border-color: var(--border);
+  }
+  .info-cell.key strong {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 14px;
+  }
+  .info-cell.highlight {
+    background: var(--cream);
+    border-color: #dcd6ca;
+  }
+  .info-cell.highlight strong {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 15px;
+  }
+
+  /* FORMULÁRIO */
+  .form-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sec);
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+    background: var(--surface);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--blue-soft);
+    background: var(--white);
+  }
+
+  /* CONTROLE SEGMENTADO */
+  .perc-label-row {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .seg-btn {
+    border: none;
+    border-right: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-sec);
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active {
+    background: var(--navy-soft);
+    color: var(--white);
+  }
+  .seg-btn-lg {
+    padding: 6px 13px;
+    font-size: 11px;
+  }
+
+  .calc-hint {
+    grid-column: 1 / -1;
+    background: var(--thead-bg);
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    display: none;
+  }
+  .calc-hint strong {
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .calc-hint.show { display: block; }
+  .calc-hint.erro {
+    background: #fdf6f6;
+    border-color: #e2a8a8;
+    color: var(--red);
+  }
+
+  .fiscal-switch-bar {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    padding: 14px 18px;
+  }
+  .fiscal-switch-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fiscal-switch-head span {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sec);
+  }
+  .fiscal-grid {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-light);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
+  /* PAINEL DE SIMILARES */
+  .sim-block-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 14px 0 8px 0;
+    letter-spacing: 0.4px;
+  }
+  .sim-block-title:first-child { margin-top: 0; }
+  .sim-search-results {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+    margin-top: 6px;
+    background: var(--white);
+  }
+  .sim-row {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .sim-row-info {
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .sim-row-info:hover .sim-row-cod { color: var(--blue-soft); }
+  .sim-row-cod { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .sim-row-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sim-row-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sim-pick-item {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .sim-pick-item:last-child { border-bottom: none; }
+  .sim-pick-item:hover { background: var(--surface); }
+
+  /* RODAPÉS DOS MODAIS */
+  .card-foot {
+    padding: 11px 20px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .foot-group {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 760px) {
+    .app-shell { flex-direction: column; }
+    .sidebar, .sidebar.open {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--navy-soft);
+    }
+    .sidebar-top { height: 36px; padding: 0 12px; justify-content: space-between; }
+    .sidebar-brand { display: block; }
+    .sidebar-toggle svg { transform: rotate(90deg); }
+    .sidebar.open .sidebar-toggle svg { transform: rotate(-90deg); }
+    .sidebar-nav {
+      flex-direction: row;
+      padding: 6px 10px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .nav-item, .sidebar.open .nav-item {
+      width: auto;
+      height: 32px;
+      padding: 0 10px;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-item.active {
+      border-left-color: transparent;
+      border-bottom-color: var(--cream);
+    }
+    .sidebar.open .nav-label { display: inline; }
+    .top-tabs-bar { height: 42px; padding: 0 12px; }
+    .main-area { padding: 10px 12px; }
+    thead { display: none; }
+    tbody tr {
+      display: block;
+      padding: 10px 12px;
+      border-bottom: 4px solid var(--page-bg);
+    }
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    td::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .card-body { padding: 12px; }
+    .top-prod-layout { flex-direction: column; align-items: center; }
+    .photo-card { width: 160px; }
+    .photo-box { width: 160px; height: 160px; }
+    .info-grid, .form-grid { width: 100%; }
+    .footer-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .footer-btns {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sel-text { width: 100%; }
+    .card-foot { padding: 10px 12px; }
+    .foot-group {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn { padding: 0 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- BEIRADA SUPERIOR FINA AZUL-MARINHO -->
+  <header class="app-topbar">
+    <span>DE AUTO PEÇAS ATACADO E VAREJO</span>
+  </header>
+
+  <div class="app-shell">
+    <!-- BARRA LATERAL ESTREITA RETRÁTIL COM SETA PARA ABRIR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">MENU</div>
+        <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="ABRIR / RECOLHER MENU">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" title="INÍCIO" onclick="consultaRapida('INÍCIO')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="nav-label">INÍCIO</span>
+        </button>
+        <button type="button" class="nav-item active" title="PRODUTOS" onclick="fecharConsulta()">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="nav-label">PRODUTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="ORÇAMENTOS" onclick="consultaRapida('ORÇAMENTOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-label">ORÇAMENTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="PEDIDOS" onclick="consultaRapida('PEDIDOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="nav-label">PEDIDOS</span>
+        </button>
+        <button type="button" class="nav-item" title="CLIENTES" onclick="consultaRapida('CLIENTES')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">CLIENTES</span>
+        </button>
+        <button type="button" class="nav-item" title="NOTA DE ENTRADA" onclick="consultaRapida('NOTA DE ENTRADA')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+          <span class="nav-label">NOTA DE ENTRADA</span>
+        </button>
+        <button type="button" class="nav-item" title="RELATÓRIOS" onclick="consultaRapida('RELATÓRIOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">RELATÓRIOS</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <!-- BOTÕES NO TOPO PARA CONSULTA RÁPIDA -->
+      <div class="top-tabs-bar">
+        <button type="button" class="top-tab" onclick="consultaRapida('INÍCIO')">INÍCIO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('PEDIDO DE VENDA')">PEDIDO DE VENDA</button>
+        <button type="button" class="top-tab active" onclick="fecharConsulta()">PRODUTOS</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('CLIENTES')">CLIENTES</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('RELATÓRIOS')">RELATÓRIOS</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('ORÇAMENTO')">ORÇAMENTO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('NOTA DE ENTRADA')">NOTA DE ENTRADA</button>
+      </div>
+
+      <div class="workspace-body">
+        <main class="main-area">
+          <div class="header-row">
+            <div class="header-left">
+              <h1>LISTAGEM DE PRODUTOS</h1>
+              <button type="button" class="btn-back-all" id="btn-todos" onclick="verTodos()">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                VER TODOS
+              </button>
+            </div>
+            <span class="count-box" id="lbl-total">0 PRODUTOS</span>
+          </div>
+
+          <div class="search-box">
+            <div class="search-input-wrap">
+              <svg class="ico ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                type="text"
+                id="busca"
+                placeholder="PESQUISAR POR CÓD. FAB., DESCRIÇÃO, SIMILARES OU MARCA"
+                oninput="aoPesquisar()"
+                autofocus
+              >
+            </div>
+            <button type="button" class="btn" onclick="limparBusca()">LIMPAR</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>CÓD. FAB.</th>
+                  <th>PRODUTO</th>
+                  <th>MARCA</th>
+                  <th>ESTOQUE</th>
+                  <th>VENDA / ATACADO</th>
+                </tr>
+              </thead>
+              <tbody id="lista-tbody"></tbody>
+            </table>
+          </div>
+        </main>
+
+        <footer class="footer-bar">
+          <div class="footer-btns">
+            <button type="button" class="btn btn-primary" onclick="abrirCadastroCompleto(null)">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              ADICIONAR
+            </button>
+            <button type="button" class="btn" onclick="editarSelecionado()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              EDITAR
+            </button>
+            <button type="button" class="btn btn-danger-text" onclick="excluirSelecionado()">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              EXCLUIR
+            </button>
+          </div>
+          <div class="sel-text" id="txt-sel">CLIQUE EM UM PRODUTO DA LISTA PARA VISUALIZAR</div>
+        </footer>
+
+        <!-- TELA COMPLETA DO PRODUTO DENTRO DO WORKSPACE-BODY -->
+        <div class="overlay-workspace" id="modal-prod">
+          <div class="card-modal fullscreen">
+            <div class="card-head">
+              <h2 id="modal-titulo">PRODUTO</h2>
+              <button type="button" class="btn-head-close" onclick="voltarListagemTotal()">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                FECHAR
+              </button>
+            </div>
+
+            <!-- VISUALIZAÇÃO -->
+            <div class="card-body" id="tela-ver">
+              <div class="full-container">
+                <div class="section-card">
+                  <div class="section-title">DADOS DO PRODUTO</div>
+                  <div class="top-prod-layout">
+                    <div class="photo-card">
+                      <div class="photo-box" id="v-photo-box" onclick="document.getElementById('input-foto-rapida').click()" title="CLIQUE PARA ADICIONAR OU ALTERAR A FOTO">
+                        <svg class="ico-lg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span>SEM FOTO</span>
+                      </div>
+                      <div class="photo-actions">
+                        <button type="button" class="btn-foto" onclick="document.getElementById('input-foto-rapida').click()">ALTERAR FOTO</button>
+                        <button type="button" class="btn-foto-rm" id="btn-rm-foto-ver" style="display:none;" onclick="removerFotoDireto()" title="REMOVER FOTO">
+                          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                      <input type="file" id="input-foto-rapida" accept="image/*" style="display:none;" onchange="carregarFotoRapida(event)">
+                    </div>
+
+                    <div class="info-grid">
+                      <div class="info-cell key"><small>CÓDIGO</small><strong id="v-cod">—</strong></div>
+                      <div class="info-cell"><small>MARCA</small><strong id="v-marca">—</strong></div>
+                      <div class="info-cell key"><small>ESTOQUE ATUAL</small><strong id="v-est">—</strong></div>
+                      <div class="info-cell"><small>PRATELEIRA / LOCAÇÃO</small><strong id="v-loc">—</strong></div>
+                      <div class="info-cell key" style="grid-column:1/-1;"><small>DESCRIÇÃO DA PEÇA</small><strong id="v-desc">—</strong></div>
+                      <div class="info-cell"><small>PREÇO DE CUSTO</small><strong id="v-custo">—</strong></div>
+                      <div class="info-cell"><small>PORCENTAGEM / ÍNDICE</small><strong id="v-perc">—</strong></div>
+                      <div class="info-cell highlight"><small>PREÇO DE VENDA (VAREJO)</small><strong id="v-var">—</strong></div>
+                      <div class="info-cell"><small>PREÇO ATACADO</small><strong id="v-ata">—</strong></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <div class="section-title">INFORMAÇÕES FISCAIS</div>
+                  <div class="info-grid">
+                    <div class="info-cell"><small>NCM</small><strong id="v-ncm">—</strong></div>
+                    <div class="info-cell"><small>CEST</small><strong id="v-cest">—</strong></div>
+                    <div class="info-cell"><small>CFOP</small><strong id="v-cfop">—</strong></div>
+                    <div class="info-cell"><small>CST / CSOSN</small><strong id="v-cst">—</strong></div>
+                    <div class="info-cell"><small>ORIGEM</small><strong id="v-origem">—</strong></div>
+                    <div class="info-cell"><small>UNIDADE / EAN</small><strong id="v-ean">—</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CADASTRO / EDIÇÃO -->
+            <div class="card-body" id="tela-form" style="display:none;">
+              <input type="hidden" id="f-idx" value="-1">
+              <input type="hidden" id="f-pai-cod" value="">
+
+              <div class="full-container">
+                <div class="section-card">
+                  <div class="section-title">CADASTRO DO PRODUTO</div>
+                  <div class="top-prod-layout">
+                    <div class="photo-card">
+                      <div class="photo-box" id="f-photo-box" onclick="document.getElementById('input-foto-form').click()" title="CLIQUE PARA SELECIONAR UMA FOTO OU COLE COM CTRL+V">
+                        <svg class="ico-lg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span>SEM FOTO (CTRL+V)</span>
+                      </div>
+                      <div class="photo-actions">
+                        <button type="button" class="btn-foto" onclick="document.getElementById('input-foto-form').click()">ESCOLHER FOTO</button>
+                        <button type="button" class="btn-foto-rm" id="btn-rm-foto-form" style="display:none;" onclick="limparFotoForm()" title="REMOVER FOTO">
+                          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                      <input type="file" id="input-foto-form" accept="image/*" style="display:none;" onchange="carregarFotoForm(event)">
+                    </div>
+
+                    <div class="form-grid">
+                      <div class="field">
+                        <label>CÓDIGO</label>
+                        <input type="text" id="f-cod" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>MARCA</label>
+                        <input type="text" id="f-marca" autocomplete="off">
+                      </div>
+                      <div class="field" style="grid-column:1/-1;">
+                        <label>DESCRIÇÃO DA PEÇA</label>
+                        <input type="text" id="f-desc" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>ESTOQUE ATUAL</label>
+                        <input type="text" inputmode="numeric" id="f-est" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>PRATELEIRA / LOCAÇÃO</label>
+                        <input type="text" id="f-loc" autocomplete="off">
+                      </div>
+
+                      <div class="field">
+                        <label>PREÇO DE CUSTO (R$)</label>
+                        <input type="text" inputmode="decimal" id="f-custo" autocomplete="off" oninput="aoAlterarCusto()">
+                      </div>
+                      <div class="field">
+                        <label class="perc-label-row">
+                          <span>PORCENTAGEM</span>
+                          <span class="seg-group">
+                            <button type="button" class="seg-btn active" id="btn-perc-trad" onclick="setModoPerc('tradicional', true)">+% TRADICIONAL</button>
+                            <button type="button" class="seg-btn" id="btn-perc-cont" onclick="setModoPerc('contabil', true)">÷ CONTÁBIL</button>
+                          </span>
+                        </label>
+                        <input type="text" inputmode="decimal" id="f-perc" autocomplete="off" oninput="aoAlterarPerc()">
+                      </div>
+                      <div class="calc-hint" id="calc-hint"></div>
+
+                      <div class="field">
+                        <label>PREÇO DE VENDA (R$)</label>
+                        <input type="text" inputmode="decimal" id="f-var" autocomplete="off" oninput="aoAlterarVarejo()">
+                      </div>
+                      <div class="field">
+                        <label>PREÇO ATACADO (R$)</label>
+                        <input type="text" inputmode="decimal" id="f-ata" autocomplete="off">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fiscal-switch-bar">
+                  <div class="fiscal-switch-head">
+                    <span>INFORMAÇÕES FISCAIS (NCM, CFOP, CST)</span>
+                    <div class="seg-group">
+                      <button type="button" class="seg-btn seg-btn-lg active" id="btn-fiscal-nao" onclick="setModoFiscal(false)">NÃO INFORMAR</button>
+                      <button type="button" class="seg-btn seg-btn-lg" id="btn-fiscal-sim" onclick="setModoFiscal(true)">INFORMAR MANUAL</button>
+                    </div>
+                  </div>
+
+                  <div class="fiscal-grid" id="painel-fiscal-manual" style="display:none;">
+                    <div class="field">
+                      <label>NCM</label>
+                      <input type="text" id="f-ncm" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>CEST</label>
+                      <input type="text" id="f-cest" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>CFOP</label>
+                      <input type="text" id="f-cfop" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>CST / CSOSN</label>
+                      <input type="text" id="f-cst" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>ORIGEM</label>
+                      <select id="f-origem">
+                        <option value=""></option>
+                        <option value="0 - NACIONAL">0 - NACIONAL</option>
+                        <option value="1 - IMPORTADA DIRETA">1 - IMPORTADA DIRETA</option>
+                        <option value="2 - IMPORTADA MERCADO INTERNO">2 - IMPORTADA MERC. INTERNO</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>UNIDADE / EAN</label>
+                      <input type="text" id="f-ean" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RODAPÉ VISUALIZAÇÃO -->
+            <div class="card-foot" id="foot-ver">
+              <div class="foot-group">
+                <button type="button" class="btn" onclick="voltarListagemTotal()">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  LISTAGEM
+                </button>
+                <button type="button" class="btn" id="btn-sim-footer" onclick="abrirPainelSimilares()">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span id="btn-sim-label">SIMILAR</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="abrirCadastroCompleto(null)">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  ADICIONAR
+                </button>
+                <button type="button" class="btn" onclick="editarSelecionado()">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  EDITAR
+                </button>
+                <button type="button" class="btn btn-danger-text" onclick="excluirSelecionado()">
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  EXCLUIR
+                </button>
+              </div>
+            </div>
+
+            <!-- RODAPÉ CADASTRO / EDIÇÃO -->
+            <div class="card-foot" id="foot-form" style="display:none;">
+              <div class="foot-group">
+                <button type="button" class="btn btn-primary" onclick="salvarForm()">
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  SALVAR PRODUTO
+                </button>
+                <button type="button" class="btn" onclick="cancelarForm()">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  CANCELAR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SIMILARES -->
+  <div class="overlay" id="modal-similares" onclick="if(event.target===this) fecharPainelSimilares()">
+    <div class="card-modal compact">
+      <div class="card-head">
+        <h2 id="sim-modal-titulo">SIMILARES DO PRODUTO</h2>
+        <button type="button" class="btn-head-close" onclick="fecharPainelSimilares()">FECHAR</button>
+      </div>
+      <div class="card-body compact-body" id="sim-modal-corpo"></div>
+    </div>
+  </div>
+
+<script>
+  // =================== CONEXÃO SUPABASE ===================
+  const SUPABASE_URL = "https://mrbjwjpbbcnmlfcpzzyj.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_l7zaSZjUVdsryraEUTD_tg_djwjE57Y";
+  const _supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const db = _supabase;
+
+  const SVG_CAM_SM = '<svg class="ico" viewBox="0 0 24 24" style="color:#94a3b8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const SVG_CAM_LG = '<svg class="ico-lg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+
+  const PRODUTOS_TESTE = [
+    {
+      codigo: "129P8S220H",
+      descricao: "SENSOR DE DESGASTE PASTILHA DE FREIO ASTRA / VECTRA",
+      marca: "TSA",
+      estoque: 11,
+      locacao: "RUA A - PRAT. 01",
+      custo: 28.60,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 42.90,
+      atacado: 33.50,
+      similares: ["PD2192", "SYL1196", "90538941"],
+      ncm: "8536.50.90", cest: "", cfop: "5102", cst: "102", origem: "0 - NACIONAL", ean: "UN",
+      foto: ""
+    },
+    {
+      codigo: "PD2192",
+      descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX 1.0 / 1.4 2013 A 2019",
+      marca: "FRAS-LE",
+      estoque: 14,
+      locacao: "RUA A - PRAT. 02",
+      custo: 79.66,
+      porcentagem: "0,67",
+      modoPorcentagem: "contabil",
+      varejo: 118.90,
+      atacado: 94.50,
+      similares: ["SYL1196", "HQJ-2192", "129P8S220H"],
+      ncm: "8708.30.19", cest: "01.005.00", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "SYL1196",
+      descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX / PRISMA / COBALT",
+      marca: "SYL",
+      estoque: 8,
+      locacao: "RUA A - PRAT. 03",
+      custo: 58.80,
+      porcentagem: "0,60",
+      modoPorcentagem: "contabil",
+      varejo: 98.00,
+      atacado: 79.00,
+      similares: ["PD2192", "HQJ-2192"],
+      ncm: "8708.30.19", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "HQJ-2192",
+      descricao: "PASTILHA DE FREIO DIANTEIRA LINHA ORIGINAL GM ONIX / PRISMA",
+      marca: "JURID",
+      estoque: 5,
+      locacao: "RUA A - PRAT. 04",
+      custo: 83.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 124.50,
+      atacado: 99.00,
+      similares: ["PD2192", "SYL1196"],
+      ncm: "8708.30.19", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "VKBA 3600",
+      descricao: "KIT ROLAMENTO DE RODA DIANTEIRO PALIO / UNO MILLE / STRADA",
+      marca: "SKF",
+      estoque: 3,
+      locacao: "RUA B - PRAT. 05",
+      custo: 59.63,
+      porcentagem: "0,67",
+      modoPorcentagem: "contabil",
+      varejo: 89.00,
+      atacado: 71.00,
+      similares: ["LPL-4410", "IRB-18040"],
+      ncm: "8482.10.10", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "KIT",
+      foto: ""
+    },
+    {
+      codigo: "KTB254",
+      descricao: "KIT CORREIA DENTADA + TENSOR GOL G5 / G6 / FOX / SPACEFOX",
+      marca: "DAYCO",
+      estoque: 9,
+      locacao: "RUA C - PRAT. 01",
+      custo: 110.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 165.00,
+      atacado: 134.00,
+      similares: ["CT874K1", "KS102"],
+      ncm: "4010.35.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "KIT",
+      foto: ""
+    },
+    {
+      codigo: "12151",
+      descricao: "CAVALETE / TUBO DISTRIBUIDOR DE ÁGUA ONIX / PRISMA / COBALT",
+      marca: "VISCONDE",
+      estoque: 6,
+      locacao: "RUA A - PRAT. 06",
+      custo: 44.40,
+      porcentagem: "0,60",
+      modoPorcentagem: "contabil",
+      varejo: 74.00,
+      atacado: 58.00,
+      similares: ["VC-151", "MG-113"],
+      ncm: "8708.91.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "PC",
+      foto: ""
+    },
+    {
+      codigo: "WO120",
+      descricao: "FILTRO DE ÓLEO MOTOR GM / FIAT 1.0 1.4 1.8",
+      marca: "WEGA",
+      estoque: 18,
+      locacao: "RUA D - PRAT. 02",
+      custo: 16.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 24.00,
+      atacado: 19.50,
+      similares: [],
+      ncm: "8421.23.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "PC",
+      foto: ""
+    }
+  ];
+
+  let produtos = [];
+  try {
+    produtos = JSON.parse(localStorage.getItem("dade_prod_simples_v4")) || PRODUTOS_TESTE;
+  } catch (e) {
+    produtos = PRODUTOS_TESTE;
+  }
+
+  // Sincroniza e envia dados locais automaticamente para o Supabase
+  async function carregarDoSupabase() {
+    if (!_supabase) return;
+    try {
+      const { data, error } = await _supabase.from('produtos').select('*').order('id', { ascending: false });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        produtos = data.map(d => ({
+          codigo: d.codigo,
+          marca: d.marca,
+          descricao: d.descricao,
+          estoque: Number(d.estoque) || 0,
+          locacao: d.locacao,
+          custo: Number(d.custo) || 0,
+          porcentagem: d.porcentagem || "",
+          modoPorcentagem: d.modo_porcentagem || "tradicional",
+          varejo: Number(d.varejo) || 0,
+          atacado: Number(d.atacado) || 0,
+          similares: Array.isArray(d.similares) ? d.similares : [],
+          ncm: d.ncm || "",
+          cest: d.cest || "",
+          cfop: d.cfop || "",
+          cst: d.cst || "",
+          origem: d.origem || "",
+          ean: d.ean || "UN",
+          foto: d.foto || ""
+        }));
+        salvarLocal(false);
+        renderLista();
+      } else if (produtos.length > 0) {
+        for (let p of produtos) {
+          await sincronizarProdutoSupabase(p);
+        }
+      }
+    } catch (err) {
+      console.warn("Uso local ativo:", err);
+    }
+  }
+
+  let idxAtual = -1;
+  let filtroExato = null;
+  let usarFiscalManual = false;
+  let fotoTempForm = "";
+  let modoPercAtual = "tradicional";
+  let modoPercTravadoManual = false;
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+  }
+
+  function salvarLocal(gravarSupabase = true) {
+    try {
+      localStorage.setItem("dade_prod_simples_v4", JSON.stringify(produtos));
+    } catch (e) {
+      console.warn("Armazenamento local cheio.");
+    }
+  }
+
+  async function sincronizarProdutoSupabase(prod) {
+    if (!_supabase) return;
+    try {
+      const payload = {
+        codigo: prod.codigo,
+        marca: prod.marca,
+        descricao: prod.descricao,
+        estoque: prod.estoque,
+        locacao: prod.locacao,
+        custo: prod.custo,
+        porcentagem: prod.porcentagem,
+        modo_porcentagem: prod.modoPorcentagem,
+        varejo: prod.varejo,
+        atacado: prod.atacado,
+        similares: prod.similares,
+        ncm: prod.ncm,
+        cest: prod.cest,
+        cfop: prod.cfop,
+        cst: prod.cst,
+        origem: prod.origem,
+        ean: prod.ean,
+        foto: prod.foto
+      };
+      await _supabase.from('produtos').upsert(payload, { onConflict: 'codigo' });
+    } catch (err) {
+      console.error("Erro ao sincronizar com Supabase:", err);
+    }
+  }
+
+  async function excluirProdutoSupabase(codigo) {
+    if (!_supabase) return;
+    try {
+      await _supabase.from('produtos').delete().eq('codigo', codigo);
+    } catch (err) {
+      console.error("Erro ao excluir do Supabase:", err);
+    }
+  }
+
+  // COMPRESSÃO E UPLOAD PARA O SUPABASE STORAGE (BUCKET: fotos-pecas)
+  function processarEEnviarImagem(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = async function() {
+        const canvas = document.createElement("canvas");
+        const maxSide = 800;
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxSide) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else if (h >= w && h > maxSide) {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const fileName = `autopecas/peca_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.jpg`;
+          
+          if (db) {
+            try {
+              const { data, error } = await db.storage.from('fotos-pecas').upload(fileName, blob, {
+                contentType: 'image/jpeg',
+                upsert: true
+              });
+              if (error) {
+                console.error("Erro no Storage do Supabase:", error);
+                alert("Erro ao enviar foto para o Supabase Storage. Verifique se o bucket 'fotos-pecas' está criado e público.");
+                return;
+              }
+              const { data: pubData } = db.storage.from('fotos-pecas').getPublicUrl(fileName);
+              if (pubData && pubData.publicUrl) {
+                callback(pubData.publicUrl);
+              }
+            } catch (err) {
+              console.error("Exceção ao enviar imagem:", err);
+            }
+          }
+        }, 'image/jpeg', 0.75);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // CAPTURA DE CTRL + V NA TELA DO FORMULÁRIO
+  document.addEventListener('paste', (e) => {
+    const modalForm = document.getElementById('tela-form');
+    if (!modalForm || modalForm.style.display === 'none') return;
+    const items = e.clipboardData.items;
+    for (let item of items) {
+      if (item.type.indexOf('image') === 0) {
+        const blob = item.getAsFile();
+        if (blob) {
+          processarEEnviarImagem(blob, (publicUrl) => {
+            fotoTempForm = publicUrl;
+            renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
+          });
+        }
+        break;
+      }
+    }
+  });
+
+  function renderQuadroFoto(boxId, btnRmId, fotoUrl) {
+    const box = document.getElementById(boxId);
+    const btnRm = document.getElementById(btnRmId);
+    if (fotoUrl) {
+      box.innerHTML = `<img src="${fotoUrl}" alt="FOTO DO PRODUTO">`;
+      if (btnRm) btnRm.style.display = "inline-flex";
+    } else {
+      box.innerHTML = `${SVG_CAM_LG}<span>SEM FOTO</span>`;
+      if (btnRm) btnRm.style.display = "none";
+    }
+  }
+
+  function carregarFotoRapida(e) {
+    const file = e.target.files[0];
+    if (!file || idxAtual < 0 || !produtos[idxAtual]) return;
+    processarEEnviarImagem(file, (publicUrl) => {
+      produtos[idxAtual].foto = publicUrl;
+      salvarLocal();
+      sincronizarProdutoSupabase(produtos[idxAtual]);
+      renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", publicUrl);
+      renderLista();
+      e.target.value = "";
+    });
+  }
+
+  function removerFotoDireto() {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    produtos[idxAtual].foto = "";
+    salvarLocal();
+    sincronizarProdutoSupabase(produtos[idxAtual]);
+    renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", "");
+    renderLista();
+  }
+
+  function carregarFotoForm(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    processarEEnviarImagem(file, (publicUrl) => {
+      fotoTempForm = publicUrl;
+      renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
+      e.target.value = "";
+    });
+  }
+
+  function limparFotoForm() {
+    fotoTempForm = "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", "");
+  }
+
+  function norm(s) {
+    return (s || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function fmtMoeda(v) {
+    return Number(v || 0).toFixed(2).replace(".", ",");
+  }
+
+  function parsePreco(v) {
+    if (typeof v === "number") return isNaN(v) ? 0 : v;
+    if (!v) return 0;
+    const n = parseFloat(
+      v.toString()
+        .replace(/R\$/gi, "")
+        .replace(/%/g, "")
+        .replace(/\s/g, "")
+        .replace(/\./g, (m, o, str) => str.includes(",") ? "" : ".")
+        .replace(",", ".")
+    );
+    return isNaN(n) ? 0 : n;
+  }
+
+  function proximoNumeroCod() {
+    let num = produtos.length + 1;
+    while (produtos.some(p => norm(p.codigo) === norm(`COD ${num}`))) {
+      num++;
+    }
+    return num;
+  }
+
+  function atualizarBotoesPerc() {
+    document.getElementById("btn-perc-trad").classList.toggle("active", modoPercAtual === "tradicional");
+    document.getElementById("btn-perc-cont").classList.toggle("active", modoPercAtual === "contabil");
+  }
+
+  function setModoPerc(modo, recalcular) {
+    modoPercAtual = modo;
+    modoPercTravadoManual = true;
+    atualizarBotoesPerc();
+    if (recalcular) {
+      calcularPrecoPorCusto();
+    }
+  }
+
+  function aoAlterarCusto() {
+    calcularPrecoPorCusto();
+  }
+
+  function aoAlterarPerc() {
+    const raw = document.getElementById("f-perc").value.trim().toUpperCase();
+    const val = parsePreco(raw);
+
+    if (!modoPercTravadoManual) {
+      if (raw && !raw.includes("%") && val > 0 && val < 1) {
+        modoPercAtual = "contabil";
+      } else if (raw.includes("%") || val >= 1) {
+        modoPercAtual = "tradicional";
+      }
+      atualizarBotoesPerc();
+    }
+    calcularPrecoPorCusto();
+  }
+
+  function calcularPrecoPorCusto() {
+    const custo = parsePreco(document.getElementById("f-custo").value);
+    const rawPerc = document.getElementById("f-perc").value.trim().toUpperCase();
+    const valPerc = parsePreco(rawPerc);
+    const hint = document.getElementById("calc-hint");
+    hint.classList.remove("erro");
+
+    if (!rawPerc || custo <= 0) {
+      hint.classList.remove("show");
+      hint.textContent = "";
+      return;
+    }
+
+    let vendaCalc = 0;
+
+    if (modoPercAtual === "contabil") {
+      let fator = 0;
+      if (valPerc > 0 && valPerc < 1) {
+        fator = valPerc;
+      } else if (valPerc >= 1 && valPerc < 100) {
+        fator = 1 - (valPerc / 100);
+      } else {
+        hint.classList.add("show", "erro");
+        hint.textContent = "NO MÉTODO CONTÁBIL, INFORME FATOR MENOR QUE 1 (EX: 0,67 OU 0,60) OU MARGEM MENOR QUE 100%.";
+        return;
+      }
+
+      vendaCalc = +(custo / fator).toFixed(2);
+      const margemVenda = ((1 - fator) * 100).toFixed(1).replace(".", ",");
+      document.getElementById("f-var").value = fmtMoeda(vendaCalc);
+      hint.classList.add("show");
+      hint.innerHTML = `CONTÁBIL: R$ ${fmtMoeda(custo)} ÷ ${fator.toFixed(2).replace(".", ",")} = <strong>R$ ${fmtMoeda(vendaCalc)}</strong> (MARGEM ${margemVenda}% SOBRE VENDA)`;
+    } else {
+      vendaCalc = +(custo * (1 + valPerc / 100)).toFixed(2);
+      document.getElementById("f-var").value = fmtMoeda(vendaCalc);
+      hint.classList.add("show");
+      hint.innerHTML = `TRADICIONAL: R$ ${fmtMoeda(custo)} + ${valPerc.toString().replace(".", ",")}% = <strong>R$ ${fmtMoeda(vendaCalc)}</strong>`;
+    }
+  }
+
+  function aoAlterarVarejo() {
+    const custo = parsePreco(document.getElementById("f-custo").value);
+    const venda = parsePreco(document.getElementById("f-var").value);
+    const hint = document.getElementById("calc-hint");
+    hint.classList.remove("erro");
+
+    if (custo > 0 && venda > 0) {
+      if (modoPercAtual === "contabil") {
+        const fator = custo / venda;
+        document.getElementById("f-perc").value = fator.toFixed(2).replace(".", ",");
+        const margem = (1 - fator) * 100;
+        hint.classList.add("show");
+        hint.innerHTML = `CONTÁBIL (REVERSO): R$ ${fmtMoeda(custo)} ÷ ${fator.toFixed(2).replace(".", ",")} = <strong>R$ ${fmtMoeda(venda)}</strong> (MARGEM ${margem.toFixed(1).replace(".", ",")}%)`;
+      } else {
+        const perc = ((venda / custo) - 1) * 100;
+        document.getElementById("f-perc").value = perc.toFixed(2).replace(".", ",");
+        hint.classList.add("show");
+        hint.innerHTML = `TRADICIONAL (REVERSO): R$ ${fmtMoeda(custo)} + ${perc.toFixed(2).replace(".", ",")}% = <strong>R$ ${fmtMoeda(venda)}</strong>`;
+      }
+    }
+  }
+
+  function setModoFiscal(manual) {
+    usarFiscalManual = manual;
+    document.getElementById("btn-fiscal-sim").classList.toggle("active", manual);
+    document.getElementById("btn-fiscal-nao").classList.toggle("active", !manual);
+    document.getElementById("painel-fiscal-manual").style.display = manual ? "grid" : "none";
+  }
+
+  function aoPesquisar() {
+    filtroExato = null;
+    document.getElementById("btn-todos").classList.remove("show");
+    renderLista();
+  }
+
+  function limparBusca() {
+    filtroExato = null;
+    document.getElementById("btn-todos").classList.remove("show");
+    const inp = document.getElementById("busca");
+    inp.value = "";
+    inp.focus();
+    renderLista();
+  }
+
+  function verTodos() {
+    filtroExato = null;
+    document.getElementById("btn-todos").classList.remove("show");
+    document.getElementById("busca").value = "";
+    renderLista();
+  }
+
+  function voltarListagemTotal() {
+    fecharPainelSimilares();
+    fecharModal();
+    verTodos();
+  }
+
+  function obterListaFiltrada() {
+    const buscaRaw = document.getElementById("busca").value;
+    const buscaNorm = norm(buscaRaw).trim();
+    const termos = buscaNorm.split(/\s+/).filter(Boolean);
+
+    if (filtroExato) {
+      const exNorm = norm(filtroExato);
+      const principal = produtos.find(p => norm(p.codigo) === exNorm);
+      const simsDoPrincipal = new Set((principal?.similares || []).map(s => norm(s)));
+
+      return produtos
+        .map((p, i) => ({ ...p, _i: i, _ehSimilar: norm(p.codigo) !== exNorm }))
+        .filter(p => {
+          const c = norm(p.codigo);
+          return c === exNorm || simsDoPrincipal.has(c) || (p.similares || []).some(s => norm(s) === exNorm);
+        })
+        .sort((a, b) => (norm(a.codigo) === exNorm ? -1 : norm(b.codigo) === exNorm ? 1 : a._i - b._i));
+    }
+
+    if (!termos.length) {
+      return produtos.map((p, i) => ({ ...p, _i: i, _ehSimilar: false }));
+    }
+
+    const pontuados = new Map();
+    const codigosRelacionados = new Set();
+
+    produtos.forEach((p, i) => {
+      const cod = norm(p.codigo);
+      const desc = norm(p.descricao);
+      const marca = norm(p.marca);
+      const sims = (p.similares || []).map(s => norm(s));
+      const tudoDireto = `${cod} ${desc} ${marca}`;
+      const tudoComSim = `${tudoDireto} ${sims.join(" ")}`;
+
+      let rank = 99;
+      if (cod === buscaNorm) {
+        rank = 1;
+      } else if (cod.includes(buscaNorm) && termos.length === 1) {
+        rank = 2;
+      } else if (termos.every(t => tudoDireto.includes(t))) {
+        rank = 3;
+      } else if (termos.every(t => tudoComSim.includes(t))) {
+        rank = 4;
+      }
+
+      if (rank < 99) {
+        pontuados.set(i, { ...p, _i: i, _rank: rank, _ehSimilar: rank === 4 });
+        if (rank <= 3) {
+          sims.forEach(s => codigosRelacionados.add(s));
+        }
+      }
+    });
+
+    produtos.forEach((p, i) => {
+      if (!pontuados.has(i) && codigosRelacionados.has(norm(p.codigo))) {
+        pontuados.set(i, { ...p, _i: i, _rank: 5, _ehSimilar: true });
+      }
+    });
+
+    return Array.from(pontuados.values()).sort((a, b) => {
+      if (a._rank !== b._rank) return a._rank - b._rank;
+      return a._i - b._i;
+    });
+  }
+
+  function renderLista() {
+    const filtrados = obterListaFiltrada();
+
+    document.getElementById("lbl-total").textContent = `${filtrados.length} DE ${produtos.length} PRODUTOS`;
+    const tbody = document.getElementById("lista-tbody");
+
+    if (!filtrados.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:#64748b; font-weight:500;">NENHUM PRODUTO ENCONTRADO.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtrados.map(p => {
+      const est = Number(p.estoque) || 0;
+      const lbl = est === 0 ? "ZERADO (0)" : `${est} UN.`;
+      const sel = p._i === idxAtual ? "selected" : "";
+      const thumb = p.foto
+        ? `<img src="${p.foto}" class="thumb-mini" alt="">`
+        : `<div class="thumb-placeholder" title="SEM FOTO">${SVG_CAM_SM}</div>`;
+      const simNote = p._ehSimilar ? `<div class="td-sub-sim">SIMILAR RELACIONADO À BUSCA</div>` : "";
+
+      return `
+        <tr class="${sel}" onclick="abrirProduto(${p._i})">
+          <td data-label="CÓD. FAB." class="td-cod">${(p.codigo || "").toUpperCase()}</td>
+          <td data-label="PRODUTO">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${thumb}
+              <div>
+                <div class="td-desc">${(p.descricao || "").toUpperCase()}</div>
+                <div class="td-sub">LOCAÇÃO: ${(p.locacao || "BALCÃO").toUpperCase()}</div>
+                ${simNote}
+              </div>
+            </div>
+          </td>
+          <td data-label="MARCA">${(p.marca || "").toUpperCase()}</td>
+          <td data-label="ESTOQUE">${lbl}</td>
+          <td data-label="PREÇO">
+            <div class="td-preco">R$ ${fmtMoeda(p.varejo)}</div>
+            <div class="td-sub">ATAC: R$ ${fmtMoeda(p.atacado)}</div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function abrirProduto(i) {
+    const p = produtos[i];
+    if (!p) return;
+    idxAtual = i;
+    document.getElementById("txt-sel").innerHTML = `SELECIONADO: <strong>${(p.codigo || "").toUpperCase()}</strong> — ${(p.descricao || "").toUpperCase()}`;
+    document.getElementById("modal-titulo").textContent = `PRODUTO: ${(p.codigo || "").toUpperCase()}`;
+
+    renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", p.foto || "");
+
+    document.getElementById("v-cod").textContent = (p.codigo || "—").toUpperCase();
+    document.getElementById("v-marca").textContent = (p.marca || "—").toUpperCase();
+    document.getElementById("v-est").textContent = `${Number(p.estoque) || 0} UN.`;
+    document.getElementById("v-loc").textContent = (p.locacao || "BALCÃO").toUpperCase();
+    document.getElementById("v-desc").textContent = (p.descricao || "—").toUpperCase();
+
+    const custoVal = Number(p.custo) || 0;
+    document.getElementById("v-custo").textContent = custoVal > 0 ? `R$ ${fmtMoeda(custoVal)}` : "NÃO INFORMADO";
+
+    if (p.porcentagem) {
+      const modoLbl = p.modoPorcentagem === "contabil" ? "CONTÁBIL (÷)" : "TRADICIONAL (+%)";
+      const sufixo = p.modoPorcentagem === "contabil" || String(p.porcentagem).includes("%") ? "" : "%";
+      document.getElementById("v-perc").textContent = `${String(p.porcentagem).toUpperCase()}${sufixo} • ${modoLbl}`;
+    } else if (custoVal > 0 && Number(p.varejo) > 0) {
+      const markup = ((Number(p.varejo) / custoVal) - 1) * 100;
+      document.getElementById("v-perc").textContent = `${markup.toFixed(1).replace(".", ",")}% • TRADICIONAL (+%)`;
+    } else {
+      document.getElementById("v-perc").textContent = "NÃO INFORMADO";
+    }
+
+    document.getElementById("v-var").textContent = `R$ ${fmtMoeda(p.varejo)}`;
+    document.getElementById("v-ata").textContent = `R$ ${fmtMoeda(p.atacado)}`;
+
+    document.getElementById("v-ncm").textContent = (p.ncm || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-cest").textContent = (p.cest || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-cfop").textContent = (p.cfop || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-cst").textContent = (p.cst || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-origem").textContent = (p.origem || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-ean").textContent = (p.ean || "UN").toUpperCase();
+
+    const qtdSim = (p.similares || []).length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+
+    document.getElementById("tela-ver").style.display = "block";
+    document.getElementById("tela-form").style.display = "none";
+    document.getElementById("foot-ver").style.display = "flex";
+    document.getElementById("foot-form").style.display = "none";
+
+    renderLista();
+    document.getElementById("modal-prod").classList.add("open");
+  }
+
+  function abrirPainelSimilares() {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    const p = produtos[idxAtual];
+    const sims = p.similares || [];
+
+    document.getElementById("sim-modal-titulo").textContent = `SIMILARES — ${(p.codigo || "").toUpperCase()}`;
+    const corpo = document.getElementById("sim-modal-corpo");
+
+    let htmlVinculados = "";
+    if (!sims.length) {
+      htmlVinculados = `<div style="padding:10px 12px; background:#f6f8fb; border:1px solid #e4e9f0; border-radius:6px; font-size:12px; color:#64748b;">NENHUM SIMILAR VINCULADO A ESTE PRODUTO.</div>`;
+    } else {
+      htmlVinculados = sims.map(cod => {
+        const codUp = String(cod).toUpperCase();
+        const achado = produtos.find(x => norm(x.codigo) === norm(codUp));
+        const sub = achado
+          ? `${(achado.descricao || "").toUpperCase()} (${(achado.marca || "").toUpperCase()}) • R$ ${fmtMoeda(achado.varejo)}`
+          : "CÓDIGO REFERENCIADO (AINDA NÃO CADASTRADO NA LISTA)";
+        const escCod = codUp.replace(/'/g, "\\'");
+        return `
+          <div class="sim-row">
+            <div class="sim-row-info" onclick="abrirSimilarPrincipal('${escCod}')">
+              <div class="sim-row-cod">${codUp}</div>
+              <div class="sim-row-sub">${sub}</div>
+            </div>
+            <div class="sim-row-actions">
+              <button type="button" class="btn btn-sm" onclick="abrirSimilarPrincipal('${escCod}')">ABRIR</button>
+              <button type="button" class="btn btn-sm btn-danger-text" onclick="desvincularSimilar('${escCod}')">REMOVER</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    corpo.innerHTML = `
+      <div class="sim-block-title">SIMILARES VINCULADOS (${sims.length})</div>
+      <div>${htmlVinculados}</div>
+
+      <div class="sim-block-title">VINCULAR PRODUTO JÁ CADASTRADO</div>
+      <div class="search-input-wrap">
+        <svg class="ico ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sim-busca-vincular" placeholder="DIGITE CÓDIGO, DESCRIÇÃO OU MARCA..." oninput="renderBuscaSimilares()">
+      </div>
+      <div class="sim-search-results" id="sim-lista-candidatos"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e4e9f0; display:flex; justify-content:flex-start;">
+        <button type="button" class="btn btn-primary" onclick="cadastrarSimilarPeloPainel()">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          CADASTRAR NOVO SIMILAR
+        </button>
+      </div>
+    `;
+
+    renderBuscaSimilares();
+    document.getElementById("modal-similares").classList.add("open");
+  }
+
+  function renderBuscaSimilares() {
+    const box = document.getElementById("sim-lista-candidatos");
+    const inp = document.getElementById("sim-busca-vincular");
+    if (!box || idxAtual < 0 || !produtos[idxAtual]) return;
+
+    const atual = produtos[idxAtual];
+    const codAtualNorm = norm(atual.codigo);
+    const jaVinculados = new Set((atual.similares || []).map(s => norm(s)));
+    const q = norm(inp ? inp.value : "").trim();
+    const termos = q.split(/\s+/).filter(Boolean);
+
+    const candidatos = produtos.filter(p => {
+      const c = norm(p.codigo);
+      if (c === codAtualNorm || jaVinculados.has(c)) return false;
+      if (!termos.length) return true;
+      const texto = `${c} ${norm(p.descricao)} ${norm(p.marca)}`;
+      return termos.every(t => texto.includes(t));
+    }).slice(0, 20);
+
+    if (!candidatos.length) {
+      box.innerHTML = `<div style="padding:12px; font-size:11.5px; color:#64748b; text-align:center;">NENHUM OUTRO PRODUTO DISPONÍVEL PARA VINCULAR.</div>`;
+      return;
+    }
+
+    box.innerHTML = candidatos.map(p => {
+      const codUp = (p.codigo || "").toUpperCase();
+      const escCod = codUp.replace(/'/g, "\\'");
+      return `
+        <div class="sim-pick-item">
+          <div style="min-width:0; flex:1;">
+            <div class="sim-row-cod">${codUp} <span style="font-weight:500; color:#64748b; font-size:11px;">• ${(p.marca || "").toUpperCase()}</span></div>
+            <div class="sim-row-sub">${(p.descricao || "").toUpperCase()} • R$ ${fmtMoeda(p.varejo)}</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="vincularSimilarExistente('${escCod}')">VINCULAR</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function vincularSimilarExistente(codSim) {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    const atual = produtos[idxAtual];
+    const codUp = String(codSim).toUpperCase();
+    const atualUp = String(atual.codigo).toUpperCase();
+
+    if (!Array.isArray(atual.similares)) atual.similares = [];
+    if (!atual.similares.some(s => norm(s) === norm(codUp))) {
+      atual.similares.push(codUp);
+    }
+
+    const outro = produtos.find(x => norm(x.codigo) === norm(codUp));
+    if (outro) {
+      if (!Array.isArray(outro.similares)) outro.similares = [];
+      if (!outro.similares.some(s => norm(s) === norm(atualUp))) {
+        outro.similares.push(atualUp);
+      }
+      sincronizarProdutoSupabase(outro);
+    }
+
+    salvarLocal();
+    sincronizarProdutoSupabase(atual);
+    const qtdSim = atual.similares.length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+    abrirPainelSimilares();
+    renderLista();
+  }
+
+  function desvincularSimilar(codSim) {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    const atual = produtos[idxAtual];
+    const codNorm = norm(codSim);
+    const atualNorm = norm(atual.codigo);
+
+    atual.similares = (atual.similares || []).filter(s => norm(s) !== codNorm);
+
+    const outro = produtos.find(x => norm(x.codigo) === codNorm);
+    if (outro && Array.isArray(outro.similares)) {
+      outro.similares = outro.similares.filter(s => norm(s) !== atualNorm);
+      sincronizarProdutoSupabase(outro);
+    }
+
+    salvarLocal();
+    sincronizarProdutoSupabase(atual);
+    const qtdSim = atual.similares.length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+    abrirPainelSimilares();
+    renderLista();
+  }
+
+  function fecharPainelSimilares() {
+    document.getElementById("modal-similares").classList.remove("open");
+  }
+
+  function cadastrarSimilarPeloPainel() {
+    fecharPainelSimilares();
+    adicionarNovoSimilarCompleto();
+  }
+
+  function abrirSimilarPrincipal(codSim) {
+    fecharPainelSimilares();
+    const pai = produtos[idxAtual];
+    let idxSim = produtos.findIndex(x => norm(x.codigo) === norm(codSim));
+
+    if (idxSim === -1) {
+      const novoSimilar = {
+        codigo: codSim.toUpperCase(),
+        descricao: pai ? `${(pai.descricao || "").toUpperCase()} (SIMILAR ${codSim.toUpperCase()})` : `PRODUTO SIMILAR ${codSim.toUpperCase()}`,
+        marca: "A DEFINIR",
+        estoque: 0,
+        locacao: pai ? (pai.locacao || "BALCÃO").toUpperCase() : "BALCÃO",
+        custo: pai ? (pai.custo || 0) : 0,
+        porcentagem: pai ? (pai.porcentagem || "") : "",
+        modoPorcentagem: pai ? (pai.modoPorcentagem || "tradicional") : "tradicional",
+        varejo: pai ? pai.varejo : 0,
+        atacado: pai ? pai.atacado : 0,
+        similares: pai ? [pai.codigo.toUpperCase()] : [],
+        ncm: pai ? pai.ncm : "",
+        cest: pai ? pai.cest : "",
+        cfop: pai ? pai.cfop : "",
+        cst: pai ? pai.cst : "",
+        origem: pai ? pai.origem : "",
+        ean: "UN",
+        foto: ""
+      };
+      produtos.unshift(novoSimilar);
+      salvarLocal();
+      sincronizarProdutoSupabase(novoSimilar);
+      idxSim = 0;
+    }
+
+    filtroExato = produtos[idxSim].codigo;
+    document.getElementById("busca").value = filtroExato;
+    document.getElementById("btn-todos").classList.add("show");
+    abrirProduto(idxSim);
+  }
+
+  function adicionarNovoSimilarCompleto() {
+    const pai = idxAtual >= 0 ? produtos[idxAtual] : null;
+    abrirCadastroCompleto(pai);
+  }
+
+  function limparTodosCamposFormulario() {
+    const ids = [
+      "f-cod", "f-marca", "f-desc", "f-est", "f-loc",
+      "f-custo", "f-perc", "f-var", "f-ata",
+      "f-ncm", "f-cest", "f-cfop", "f-cst", "f-origem", "f-ean"
+    ];
+    ids.forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    fotoTempForm = "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", "");
+    modoPercAtual = "tradicional";
+    modoPercTravadoManual = false;
+    atualizarBotoesPerc();
+    const hint = document.getElementById("calc-hint");
+    hint.classList.remove("show", "erro");
+    hint.textContent = "";
+    setModoFiscal(false);
+  }
+
+  function abrirCadastroCompleto(produtoPai) {
+    document.getElementById("f-idx").value = "-1";
+    document.getElementById("f-pai-cod").value = produtoPai ? produtoPai.codigo.toUpperCase() : "";
+    document.getElementById("modal-titulo").textContent = produtoPai
+      ? `CADASTRAR SIMILAR PARA ${produtoPai.codigo.toUpperCase()}`
+      : "NOVO PRODUTO";
+
+    limparTodosCamposFormulario();
+
+    document.getElementById("tela-ver").style.display = "none";
+    document.getElementById("tela-form").style.display = "block";
+    document.getElementById("foot-ver").style.display = "none";
+    document.getElementById("foot-form").style.display = "flex";
+
+    document.getElementById("modal-prod").classList.add("open");
+    document.getElementById("f-cod").focus();
+  }
+
+  function editarSelecionado() {
+    if (idxAtual < 0 || !produtos[idxAtual]) {
+      if (!produtos.length) {
+        alert("NENHUM PRODUTO SELECIONADO PARA EDITAR.");
+        return;
+      }
+      idxAtual = 0;
+    }
+    const p = produtos[idxAtual];
+    document.getElementById("f-idx").value = idxAtual;
+    document.getElementById("f-pai-cod").value = "";
+    document.getElementById("modal-titulo").textContent = `EDITAR PRODUTO: ${(p.codigo || "").toUpperCase()}`;
+
+    fotoTempForm = p.foto || "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
+
+    document.getElementById("f-cod").value = (p.codigo || "").toUpperCase();
+    document.getElementById("f-marca").value = (p.marca || "").toUpperCase();
+    document.getElementById("f-desc").value = (p.descricao || "").toUpperCase();
+    document.getElementById("f-est").value = p.estoque !== undefined ? p.estoque : "";
+    document.getElementById("f-loc").value = (p.locacao || "").toUpperCase();
+    document.getElementById("f-custo").value = Number(p.custo) > 0 ? fmtMoeda(p.custo) : "";
+    document.getElementById("f-perc").value = p.porcentagem !== undefined && p.porcentagem !== "" ? String(p.porcentagem).replace(".", ",").toUpperCase() : "";
+    document.getElementById("f-var").value = Number(p.varejo) > 0 ? fmtMoeda(p.varejo) : "";
+    document.getElementById("f-ata").value = Number(p.atacado) > 0 ? fmtMoeda(p.atacado) : "";
+
+    modoPercAtual = p.modoPorcentagem || "tradicional";
+    modoPercTravadoManual = false;
+    atualizarBotoesPerc();
+    if (Number(p.custo) > 0 && p.porcentagem) {
+      calcularPrecoPorCusto();
+    } else {
+      const hint = document.getElementById("calc-hint");
+      hint.classList.remove("show", "erro");
+      hint.textContent = "";
+    }
+
+    const temFiscal = Boolean(p.ncm || p.cfop || p.cst || p.cest);
+    document.getElementById("f-ncm").value = (p.ncm || "").toUpperCase();
+    document.getElementById("f-cest").value = (p.cest || "").toUpperCase();
+    document.getElementById("f-cfop").value = (p.cfop || "").toUpperCase();
+    document.getElementById("f-cst").value = (p.cst || "").toUpperCase();
+    document.getElementById("f-origem").value = (p.origem || "").toUpperCase();
+    document.getElementById("f-ean").value = (p.ean || "").toUpperCase();
+    setModoFiscal(temFiscal);
+
+    document.getElementById("tela-ver").style.display = "none";
+    document.getElementById("tela-form").style.display = "block";
+    document.getElementById("foot-ver").style.display = "none";
+    document.getElementById("foot-form").style.display = "flex";
+    document.getElementById("modal-prod").classList.add("open");
+  }
+
+  function cancelarForm() {
+    const i = parseInt(document.getElementById("f-idx").value, 10);
+    if (i >= 0 && produtos[i]) abrirProduto(i);
+    else if (idxAtual >= 0 && produtos[idxAtual] && document.getElementById("f-pai-cod").value) abrirProduto(idxAtual);
+    else fecharModal();
+  }
+
+  async function salvarForm() {
+    const cod = document.getElementById("f-cod").value.trim().toUpperCase() || ("COD " + proximoNumeroCod());
+    const desc = document.getElementById("f-desc").value.trim().toUpperCase() || ("PRODUTO " + cod);
+    const custoVal = parsePreco(document.getElementById("f-custo").value);
+    const percTxt = document.getElementById("f-perc").value.trim().toUpperCase();
+    const varVal = parsePreco(document.getElementById("f-var").value);
+    const ataTxt = document.getElementById("f-ata").value.trim();
+    const ataVal = ataTxt ? parsePreco(ataTxt) : +(varVal * 0.85).toFixed(2);
+    const estVal = parseInt(document.getElementById("f-est").value.toString().replace(/\D/g, ""), 10);
+
+    const i = parseInt(document.getElementById("f-idx").value, 10);
+    const paiCod = document.getElementById("f-pai-cod").value.trim().toUpperCase();
+
+    let simsArr = (i >= 0 && produtos[i] && Array.isArray(produtos[i].similares))
+      ? [...produtos[i].similares]
+      : [];
+
+    if (paiCod && !simsArr.some(s => norm(s) === norm(paiCod))) {
+      simsArr.push(paiCod);
+    }
+
+    const novoObj = {
+      codigo: cod,
+      marca: document.getElementById("f-marca").value.trim().toUpperCase() || "GENÉRICA",
+      descricao: desc,
+      estoque: isNaN(estVal) ? 0 : estVal,
+      locacao: document.getElementById("f-loc").value.trim().toUpperCase() || "BALCÃO",
+      custo: custoVal,
+      porcentagem: percTxt,
+      modoPorcentagem: modoPercAtual,
+      varejo: varVal,
+      atacado: ataVal,
+      similares: [...new Set(simsArr)],
+      ncm: usarFiscalManual ? document.getElementById("f-ncm").value.trim().toUpperCase() : "",
+      cest: usarFiscalManual ? document.getElementById("f-cest").value.trim().toUpperCase() : "",
+      cfop: usarFiscalManual ? document.getElementById("f-cfop").value.trim().toUpperCase() : "",
+      cst: usarFiscalManual ? document.getElementById("f-cst").value.trim().toUpperCase() : "",
+      origem: usarFiscalManual ? document.getElementById("f-origem").value.trim().toUpperCase() : "",
+      ean: usarFiscalManual ? (document.getElementById("f-ean").value.trim().toUpperCase() || "UN") : "UN",
+      foto: fotoTempForm
+    };
+
+    let destino = i;
+
+    if (i >= 0 && produtos[i]) {
+      produtos[i] = novoObj;
+      if (filtroExato) {
+        filtroExato = novoObj.codigo;
+        document.getElementById("busca").value = novoObj.codigo;
+      }
+    } else {
+      produtos.unshift(novoObj);
+      destino = 0;
+
+      if (paiCod) {
+        const paiObj = produtos.find(x => norm(x.codigo) === norm(paiCod));
+        if (paiObj) {
+          if (!paiObj.similares) paiObj.similares = [];
+          if (!paiObj.similares.some(s => norm(s) === norm(cod))) {
+            paiObj.similares.push(cod);
+            sincronizarProdutoSupabase(paiObj);
+          }
+        }
+      }
+    }
+
+    salvarLocal();
+    sincronizarProdutoSupabase(novoObj);
+    renderLista();
+    abrirProduto(destino);
+  }
+
+  async function excluirSelecionado() {
+    if (idxAtual < 0 || !produtos[idxAtual]) {
+      alert("SELECIONE UM PRODUTO DA LISTA PARA EXCLUIR.");
+      return;
+    }
+    const alvo = produtos[idxAtual];
+    if (!confirm(`EXCLUIR "${(alvo.codigo || "").toUpperCase()} — ${(alvo.descricao || "").toUpperCase()}"?`)) return;
+
+    const codDel = norm(alvo.codigo);
+    const codOriginal = alvo.codigo;
+
+    produtos.splice(idxAtual, 1);
+    produtos.forEach(p => {
+      if (p.similares) p.similares = p.similares.filter(s => norm(s) !== codDel);
+    });
+
+    idxAtual = -1;
+    filtroExato = null;
+    document.getElementById("busca").value = "";
+    document.getElementById("txt-sel").textContent = "PRODUTO EXCLUÍDO.";
+
+    salvarLocal();
+    excluirProdutoSupabase(codOriginal);
+    fecharPainelSimilares();
+    fecharModal();
+    renderLista();
+  }
+
+  function fecharModal() {
+    document.getElementById("modal-prod").classList.remove("open");
+  }
+
+  function consultaRapida(nome) {
+    const mapMod = {
+      "início": "home",
+      "inicio": "home",
+      "pedidos": "vendas",
+      "pedido de venda": "vendas",
+      "pedido de vendas": "vendas",
+      "vendas": "vendas",
+      "produtos": "produtos",
+      "clientes": "clientes",
+      "relatórios": "relatorios",
+      "relatorios": "relatorios",
+      "orçamento": "orcamento",
+      "orçamentos": "orcamento",
+      "nota de entrada": "entrada",
+      "entrada": "entrada",
+      "ofertas": "ofertas",
+      "destaques": "destaques"
+    };
+
+    const chave = (nome || "").toLowerCase().trim();
+    if (chave === "início" || chave === "inicio" || chave === "home") {
+      if (window.parent && typeof window.parent.irParaHome === "function") {
+        window.parent.irParaHome();
+      }
+      return;
+    }
+
+    const modId = mapMod[chave] || "produtos";
+    if (window.parent && typeof window.parent.abrirPorCimaVisualizacao === "function") {
+      window.parent.abrirPorCimaVisualizacao(modId);
+    }
+  }
+
+  function fecharConsulta() {}
+
+  // Inicializa a lista e sincroniza do Supabase
+  renderLista();
+  carregarDoSupabase();
+</script>
+<script>
+  // Navegação do menu superior e lateral (versão 4).
+  (function() {
+    var ARQ = { vendas: "modulopedidos.html", clientes: "moduloclientes.html", produtos: "moduloprodutos.html", relatorios: "modulorelatorios.html" };
+    var NOMES = { "INICIO": "home", "HOME": "home", "INICIAR": "home", "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas",
+      "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
+      "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento", "NOTA DE ENTRADA": "entrada" };
+    var filho = window.parent !== window;
+    var pilha = [];
+    function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase(); }
+    var atual = Object.keys(ARQ).filter(function(k) { return location.pathname.indexOf(ARQ[k]) >= 0; })[0];
+
+    function mostrar() {
+      pilha.forEach(function(p, i) { p.el.style.display = i === pilha.length - 1 ? "block" : "none"; });
+    }
+    function navegar(nome) {
+      var d = NOMES[norm(nome)];
+      if (!d) return;
+      if (d === "home") {
+        if (pilha.length) { pilha.pop().el.remove(); mostrar(); }
+        else window.location.href = "index.html#home";
+        return;
+      }
+      if (!ARQ[d]) { alert("ESTA TELA (" + norm(nome) + ") AINDA NÃO FOI CRIADA."); return; }
+      if (d === (pilha.length ? pilha[pilha.length - 1].id : atual)) return;
+      if (d === atual) { while (pilha.length) pilha.pop().el.remove(); return; }
+      var i = pilha.map(function(p) { return p.id; }).indexOf(d);
+      if (i >= 0) { pilha.push(pilha.splice(i, 1)[0]); mostrar(); return; }
+      var f = document.createElement("iframe");
+      f.src = ARQ[d];
+      f.title = d;
+      f.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:" + (100000 + pilha.length);
+      document.body.appendChild(f);
+      pilha.push({ id: d, el: f });
+      pilha.forEach(function(p, n) { p.el.style.zIndex = 100000 + n; });
+      mostrar();
+    }
+
+    document.addEventListener("click", function(e) {
+      var b = e.target.closest && e.target.closest(".nav-item, .top-tab");
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var nome = b.getAttribute("title") || b.textContent;
+      if (filho) window.parent.postMessage({ dadeNav: nome }, "*");
+      else navegar(nome);
+    }, true);
+
+    if (!filho) window.addEventListener("message", function(e) {
+      if (e.data && typeof e.data.dadeNav === "string" && pilha.some(function(p) { return p.el.contentWindow === e.source; })) navegar(e.data.dadeNav);
+    });
+  })();
+</script>
+</body>
+</html>

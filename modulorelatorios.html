@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DE AUTO PEÇAS ATACADO E VAREJO - RELATÓRIOS</title>
+<style>
+  :root {
+    --navy: #062147;
+    --navy-soft: #1e3a5f;
+    --text-main: #111827;
+    --text-sec: #374151;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --top-tabs-bg: #eef5fc;
+    --mint-bg: #e2f4f3;
+    --mint-border: #82c8c3;
+    --hover-bg: #f8fafc;
+    --active-bg: #f1f5f9;
+    --active-accent: #062147;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --border-light: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--white);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    text-transform: uppercase;
+  }
+
+  input, select, button {
+    font-family: inherit;
+    text-transform: uppercase;
+  }
+
+  svg.ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ico-nav {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* BEIRADA SUPERIOR FINA AZUL-ESCURO */
+  .app-topbar {
+    height: 32px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--navy-soft);
+    flex-shrink: 0;
+    z-index: 130;
+  }
+
+  .app-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  /* BEIRADA LATERAL ESTREITA AZUL-ESCURO RETRÁTIL */
+  .sidebar {
+    width: 54px;
+    flex-shrink: 0;
+    background: var(--navy);
+    color: var(--white);
+    border-right: 1px solid var(--navy-soft);
+    display: flex;
+    flex-direction: column;
+    z-index: 120;
+    transition: width 0.2s ease;
+  }
+  .sidebar.open { width: 192px; }
+  .sidebar-top {
+    height: 42px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  .sidebar.open .sidebar-top {
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .sidebar-brand {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+  }
+  .sidebar.open .sidebar-brand { display: block; }
+  .sidebar-toggle {
+    width: 30px;
+    height: 28px;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sidebar-toggle:hover { background: rgba(255,255,255,0.16); }
+  .sidebar-toggle svg { transition: transform 0.2s ease; }
+  .sidebar.open .sidebar-toggle svg { transform: rotate(180deg); }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+  }
+  .sidebar-nav::-webkit-scrollbar { display: none; }
+  .nav-item {
+    width: 100%;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255,255,255,0.78);
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sidebar.open .nav-item { justify-content: flex-start; padding: 0 10px; }
+  .nav-label { display: none; }
+  .sidebar.open .nav-label { display: inline; }
+  .nav-item:hover { background: rgba(255,255,255,0.09); color: var(--white); }
+  .nav-item.active {
+    background: rgba(255,255,255,0.15);
+    color: var(--white);
+    border-left-color: var(--mint-bg);
+    font-weight: 600;
+  }
+
+  /* ÁREA DE TRABALHO BRANCA */
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  /* FAIXA AZUL BEM CLARINHA ONDE ESTÃO OS BOTÕES DAS ABAS */
+  .top-tabs-bar {
+    height: 44px;
+    background: var(--top-tabs-bg);
+    border-bottom: 1px solid #d8e5f2;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    z-index: 115;
+  }
+  .top-tabs-bar::-webkit-scrollbar { display: none; }
+  .top-tab {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #d3e2f0;
+    background: rgba(255,255,255,0.92);
+    color: var(--navy);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .top-tab:hover { border-color: #b5cde3; background: var(--white); }
+  .top-tab.active {
+    border-color: var(--mint-border);
+    background: var(--mint-bg);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  /* MEIO TODO BRANCO */
+  .rel-main {
+    flex: 1;
+    min-height: 0;
+    padding: 14px 20px 10px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .rel-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .rel-title-row h1 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* CATEGORIAS NO TOPO */
+  .cat-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cat-tab:hover { color: var(--navy); }
+  .cat-tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--active-accent);
+    font-weight: 700;
+  }
+
+  /* LAYOUT EM 2 COLUNAS */
+  .rel-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  /* MENU LATERAL DE RELATÓRIOS BRANCO */
+  .rel-menu-card {
+    width: 255px;
+    flex-shrink: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .rel-menu-search {
+    padding: 9px;
+    border-bottom: 1px solid var(--border-light);
+    position: relative;
+  }
+  .rel-menu-search .ico-search {
+    position: absolute;
+    left: 19px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .rel-menu-search input {
+    width: 100%;
+    height: 33px;
+    padding: 0 10px 0 32px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-main);
+    outline: none;
+  }
+  .rel-menu-search input:focus {
+    border-color: var(--border-strong);
+  }
+  .rel-menu-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .rel-menu-btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-sec);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .rel-menu-btn:hover {
+    background: var(--hover-bg);
+    color: var(--text-main);
+  }
+  .rel-menu-btn.active {
+    background: var(--active-bg);
+    border-left-color: var(--active-accent);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  /* COLUNA DIREITA BRANCA */
+  .rel-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .rel-panel-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+  .rel-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .rel-panel-head h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .rel-panel-head p {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .head-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .seg-btn {
+    border: none;
+    border-right: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-sec);
+    padding: 5px 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { background: var(--hover-bg); }
+  .seg-btn.active {
+    background: var(--active-bg);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .seg-group.modo-itens {
+    border-color: var(--mint-border);
+  }
+  .seg-group.modo-itens .seg-btn.active {
+    background: var(--mint-bg);
+    color: var(--navy);
+  }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 9px;
+  }
+  .field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-main);
+    background: var(--white);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--border-strong);
+  }
+
+  /* RESUMO BRANCO */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 9px;
+    flex-shrink: 0;
+  }
+  .sum-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .sum-card.highlight {
+    background: var(--white);
+    border-color: var(--border-strong);
+  }
+  .sum-card small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .sum-card strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 2px;
+  }
+  .sum-card .sum-sub {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* TABELA BRANCA */
+  .table-wrap {
+    flex: 1;
+    min-height: 0;
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--white);
+    color: var(--text-sec);
+    border-bottom: 2px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 9px 13px;
+    z-index: 5;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    background: var(--white);
+  }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: var(--hover-bg); }
+  tbody tr.tr-item-sub {
+    background: #fafcff;
+    border-bottom: 1px solid var(--border-light);
+  }
+  tbody tr.tr-item-sub td {
+    font-size: 11px;
+    padding: 6px 13px;
+    color: var(--muted);
+  }
+  tbody tr.tr-total-final {
+    background: var(--hover-bg);
+    border-top: 2px solid var(--border-strong);
+  }
+  tbody tr.tr-total-final td {
+    font-weight: 700;
+    color: var(--navy);
+    padding: 10px 13px;
+  }
+  td {
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-sec);
+    vertical-align: middle;
+  }
+  .td-cod { font-weight: 700; color: var(--navy); }
+  .td-desc { font-weight: 600; color: var(--text-main); }
+  .td-preco { font-weight: 700; color: var(--navy); }
+
+  /* BOTÕES E RODAPÉ BRANCO */
+  .btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--hover-bg); border-color: var(--border-strong); }
+  .btn-navy {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+  .btn-navy:hover { background: var(--navy-soft); border-color: var(--navy-soft); }
+
+  .footer-bar {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 9px 20px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .footer-btns {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .sel-text {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* MODAIS */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 33, 71, 0.34);
+    z-index: 160;
+    justify-content: center;
+    align-items: center;
+  }
+  .overlay.open { display: flex; }
+  .card-modal.compact {
+    background: var(--white);
+    width: 94%;
+    max-width: 700px;
+    max-height: 88dvh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(6, 33, 71, 0.16);
+  }
+  .card-head {
+    background: var(--white);
+    color: var(--navy);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 { font-size: 14px; font-weight: 700; }
+  .btn-head-close {
+    background: var(--white);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .card-body.compact-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .info-cell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+  .info-cell small { display: block; font-size: 10px; color: var(--muted); }
+  .info-cell strong { display: block; font-size: 13px; color: var(--navy); margin-top: 2px; }
+
+  #area-impressao { display: none; }
+  @page { size: auto; margin: 0; }
+  @media print {
+    html, body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+      color: #000 !important;
+    }
+    .app-topbar, .app-shell, .overlay { display: none !important; }
+    #area-impressao {
+      display: block !important;
+      width: 100%;
+      padding: 12mm 14mm;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #062147;
+    }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #062147;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .print-logo { max-width: 130px; max-height: 68px; object-fit: contain; }
+    .print-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .print-kpi {
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+    .print-kpi strong { display: block; font-size: 13px; margin-top: 2px; }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .print-table th {
+      background: #e2e8f0 !important;
+      color: #062147 !important;
+      border: 1px solid #94a3b8;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    .print-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .rel-layout { flex-direction: column; overflow-y: auto; }
+    .rel-menu-card { width: 100%; max-height: 180px; }
+    .rel-content { overflow: visible; }
+    .table-wrap { min-height: 240px; }
+  }
+
+  @media (max-width: 760px) {
+    .app-shell { flex-direction: column; }
+    .sidebar, .sidebar.open {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--navy-soft);
+    }
+    .sidebar-top { height: 36px; padding: 0 12px; justify-content: space-between; }
+    .sidebar-brand { display: block; }
+    .sidebar-toggle svg { transform: rotate(90deg); }
+    .sidebar.open .sidebar-toggle svg { transform: rotate(-90deg); }
+    .sidebar-nav {
+      flex-direction: row;
+      padding: 6px 10px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .nav-item, .sidebar.open .nav-item {
+      width: auto;
+      height: 32px;
+      padding: 0 10px;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-item.active { border-left-color: transparent; border-bottom-color: var(--mint-bg); }
+    .sidebar.open .nav-label { display: inline; }
+    .top-tabs-bar { height: 42px; padding: 0 12px; }
+    .rel-main { padding: 10px 12px; }
+    .table-wrap thead { display: none; }
+    .table-wrap tbody tr {
+      display: block;
+      padding: 10px 12px;
+      border-bottom: 4px solid var(--border-light);
+    }
+    .table-wrap td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .table-wrap td::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .footer-bar { flex-direction: column; align-items: flex-start; padding: 10px 12px; gap: 8px; }
+    .footer-btns { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+    .sel-text { width: 100%; }
+    .btn { padding: 0 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- BEIRADA SUPERIOR FINA AZUL-ESCURO -->
+  <header class="app-topbar">
+    <span>DE AUTO PEÇAS ATACADO E VAREJO</span>
+  </header>
+
+  <div class="app-shell">
+    <!-- BEIRADA LATERAL AZUL-ESCURO RETRÁTIL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">MENU</div>
+        <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="ABRIR / RECOLHER MENU">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" title="INÍCIO" onclick="consultaRapida('INÍCIO')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="nav-label">INÍCIO</span>
+        </button>
+        <button type="button" class="nav-item" title="PRODUTOS" onclick="consultaRapida('PRODUTOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="nav-label">PRODUTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="ORÇAMENTOS" onclick="consultaRapida('ORÇAMENTOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-label">ORÇAMENTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="PEDIDOS" onclick="consultaRapida('PEDIDOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="nav-label">PEDIDOS</span>
+        </button>
+        <button type="button" class="nav-item" title="CLIENTES" onclick="consultaRapida('CLIENTES')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">CLIENTES</span>
+        </button>
+        <button type="button" class="nav-item" title="NOTA DE ENTRADA" onclick="consultaRapida('NOTA DE ENTRADA')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+          <span class="nav-label">NOTA DE ENTRADA</span>
+        </button>
+        <button type="button" class="nav-item active" title="RELATÓRIOS" onclick="fecharConsulta()">
+          <svg class="ico-nav" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">RELATÓRIOS</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <!-- FAIXA AZUL BEM CLARINHA COM OS BOTÕES -->
+      <div class="top-tabs-bar">
+        <button type="button" class="top-tab" onclick="consultaRapida('INÍCIO')">INÍCIO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('PEDIDO DE VENDA')">PEDIDO DE VENDA</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('PRODUTOS')">PRODUTOS</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('CLIENTES')">CLIENTES</button>
+        <button type="button" class="top-tab active" onclick="fecharConsulta()">RELATÓRIOS</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('ORÇAMENTO')">ORÇAMENTO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('NOTA DE ENTRADA')">NOTA DE ENTRADA</button>
+      </div>
+
+      <main class="rel-main">
+        <div class="rel-title-row">
+          <h1>RELATÓRIOS</h1>
+          <button type="button" class="btn" style="height:29px; padding:0 10px; font-size:11px;" onclick="atualizarDadosStorage()">ATUALIZAR DADOS</button>
+        </div>
+
+        <!-- CATEGORIAS -->
+        <div class="cat-tabs" id="cat-tabs">
+          <button type="button" class="cat-tab" onclick="setCategoria('CADASTROS', this)">CADASTROS</button>
+          <button type="button" class="cat-tab" onclick="setCategoria('ESTOQUE', this)">ESTOQUE</button>
+          <button type="button" class="cat-tab" onclick="setCategoria('ENTRADAS', this)">ENTRADAS</button>
+          <button type="button" class="cat-tab active" onclick="setCategoria('SAIDAS', this)">SAÍDAS</button>
+          <button type="button" class="cat-tab" onclick="setCategoria('FINANCEIRO', this)">FINANCEIRO</button>
+        </div>
+
+        <!-- MENU À ESQUERDA + CONTEÚDO À DIREITA -->
+        <div class="rel-layout">
+          <aside class="rel-menu-card">
+            <div class="rel-menu-search">
+              <svg class="ico ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="busca-rel-menu" placeholder="PROCURAR RELATÓRIO..." oninput="renderMenuRelatorios()">
+            </div>
+            <div class="rel-menu-list" id="rel-menu-list"></div>
+          </aside>
+
+          <section class="rel-content">
+            <!-- FILTROS -->
+            <div class="rel-panel-card">
+              <div class="rel-panel-head" id="rel-panel-head">
+                <div>
+                  <h2 id="rel-titulo">LISTAGEM DE FATURAMENTOS</h2>
+                  <p id="rel-sub">RESUMO DE PEDIDOS REALIZADOS NO PERÍODO SELECIONADO</p>
+                </div>
+                <div class="head-controls">
+                  <div class="seg-group modo-itens" id="tabs-modo-itens" title="EXIBIR COM OU SEM OS ITENS MANTENDO O VALOR TOTAL">
+                    <button type="button" class="seg-btn active" onclick="setModoItens('sem', this)">SEM ITENS</button>
+                    <button type="button" class="seg-btn" onclick="setModoItens('com', this)">COM ITENS</button>
+                  </div>
+                  <div class="seg-group" id="tabs-periodo">
+                    <button type="button" class="seg-btn" onclick="setPeriodoRapido('hoje', this)">HOJE</button>
+                    <button type="button" class="seg-btn" onclick="setPeriodoRapido('7dias', this)">7 DIAS</button>
+                    <button type="button" class="seg-btn active" onclick="setPeriodoRapido('mes', this)">ESTE MÊS</button>
+                    <button type="button" class="seg-btn" onclick="setPeriodoRapido('mes_ant', this)">MÊS ANTERIOR</button>
+                    <button type="button" class="seg-btn" onclick="setPeriodoRapido('tudo', this)">TUDO</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter-row" id="filter-fields">
+                <div class="field" id="wrap-cliente">
+                  <label>CLIENTE</label>
+                  <select id="f-cliente" onchange="renderRelatorioAtual()"></select>
+                </div>
+                <div class="field" id="wrap-dt-ini">
+                  <label>PERÍODO INICIAL</label>
+                  <input type="date" id="f-data-ini" onchange="aoMudarDataManual()">
+                </div>
+                <div class="field" id="wrap-dt-fim">
+                  <label>PERÍODO FINAL</label>
+                  <input type="date" id="f-data-fim" onchange="aoMudarDataManual()">
+                </div>
+                <div class="field" id="wrap-pagamento">
+                  <label>PAGAMENTO</label>
+                  <select id="f-pagamento" onchange="renderRelatorioAtual()">
+                    <option value="">TODOS</option>
+                    <option value="À VISTA">À VISTA</option>
+                    <option value="PIX">PIX</option>
+                    <option value="BOLETO">BOLETO</option>
+                    <option value="CRÉDITO">CRÉDITO</option>
+                  </select>
+                </div>
+                <div class="field" id="wrap-vendedor">
+                  <label>VENDEDOR</label>
+                  <select id="f-vendedor" onchange="renderRelatorioAtual()"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- RESUMO -->
+            <div class="summary-grid" id="summary-cards"></div>
+
+            <!-- TABELA -->
+            <div class="table-wrap">
+              <table>
+                <thead id="rel-thead"></thead>
+                <tbody id="rel-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- RODAPÉ -->
+      <footer class="footer-bar">
+        <div class="footer-btns">
+          <button type="button" class="btn btn-navy" onclick="imprimirRelatorio()">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            IMPRIMIR
+          </button>
+          <button type="button" class="btn" onclick="salvarRelatorioPDF()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            SALVAR PDF
+          </button>
+          <button type="button" class="btn" onclick="limparFiltros()">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            LIMPAR FILTROS
+          </button>
+        </div>
+        <div class="sel-text" id="txt-sel">SELECIONE UM RELATÓRIO À ESQUERDA E AJUSTE O PERÍODO</div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHE DO PEDIDO -->
+  <div class="overlay" id="modal-detalhe" onclick="if(event.target===this) fecharDetalhe()">
+    <div class="card-modal compact">
+      <div class="card-head">
+        <h2 id="det-titulo">DETALHES DO PEDIDO</h2>
+        <button type="button" class="btn-head-close" onclick="fecharDetalhe()">FECHAR</button>
+      </div>
+      <div class="card-body compact-body" id="det-corpo"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONSULTA RÁPIDA -->
+  <div class="overlay" id="modal-rapido" onclick="if(event.target===this) fecharConsulta()">
+    <div class="card-modal compact">
+      <div class="card-head">
+        <h2 id="rapido-titulo">CONSULTA RÁPIDA</h2>
+        <button type="button" class="btn-head-close" onclick="fecharConsulta()">VOLTAR</button>
+      </div>
+      <div class="card-body compact-body" id="rapido-corpo"></div>
+    </div>
+  </div>
+
+  <div id="area-impressao"></div>
+
+<script>
+  const LOJA_NOME = "DE AUTO PEÇAS ATACADO E VAREJO";
+  const LOJA_TEL = "";
+  const LOJA_CNPJ = "";
+
+  const RELATORIOS_DEF = {
+    SAIDAS: [
+      { id: "faturamentos", nome: "LISTAGEM DE FATURAMENTOS", desc: "RESUMO GERAL DE PEDIDOS E VALORES NO PERÍODO", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: true, usaModoItens: true },
+      { id: "vendas_periodo_modo", nome: "VENDAS POR PERÍODO (COM E SEM ITENS)", desc: "VALOR TOTAL DO MÊS OU PERÍODO COM OPÇÃO DE EXIBIR OU NÃO OS ITENS", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: true, usaModoItens: true },
+      { id: "vendas_detalhadas", nome: "LISTAGEM DE VENDAS DETALHADAS", desc: "ITENS VENDIDOS POR PEDIDO COM QUANTIDADE E VALOR", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: true, usaModoItens: false },
+      { id: "total_especie", nome: "TOTAL ESPÉCIE POR PERÍODO", desc: "TOTAIS SEPARADOS POR FORMA DE PAGAMENTO", usaPeriodo: true, usaCliente: true, usaPag: false, usaVend: true, usaModoItens: false },
+      { id: "resumo_cliente", nome: "RESUMO DE VENDAS POR CLIENTE", desc: "QUANTO CADA CLIENTE COMPROU NO PERÍODO", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: false, usaModoItens: false },
+      { id: "curva_abc", nome: "CURVA ABC / MAIS VENDIDOS", desc: "PRODUTOS COM MAIOR VOLUME E FATURAMENTO", usaPeriodo: true, usaCliente: true, usaPag: false, usaVend: false, usaModoItens: false },
+      { id: "orcamentos", nome: "LISTAGEM DE ORÇAMENTOS", desc: "ORÇAMENTOS GERADOS NO PERÍODO SELECIONADO", usaPeriodo: true, usaCliente: true, usaPag: false, usaVend: true, usaModoItens: false }
+    ],
+    ESTOQUE: [
+      { id: "estoque_atual", nome: "POSIÇÃO ATUAL DE ESTOQUE", desc: "QUANTIDADE DISPONÍVEL E VALORES POR PRODUTO", usaPeriodo: false, usaCliente: false, usaPag: false, usaVend: false, usaModoItens: false },
+      { id: "estoque_zerado", nome: "PRODUTOS ZERADOS / BAIXO ESTOQUE", desc: "PEÇAS COM ESTOQUE ZERADO OU MENOR QUE 5 UNIDADES", usaPeriodo: false, usaCliente: false, usaPag: false, usaVend: false, usaModoItens: false }
+    ],
+    CADASTROS: [
+      { id: "cad_clientes", nome: "LISTAGEM DE CLIENTES", desc: "TODOS OS CLIENTES CADASTRADOS E SUAS TABELAS", usaPeriodo: false, usaCliente: true, usaPag: false, usaVend: false, usaModoItens: false },
+      { id: "cad_produtos", nome: "LISTAGEM DE PRODUTOS", desc: "CATÁLOGO DE PEÇAS COM CUSTO, VAREJO E ATACADO", usaPeriodo: false, usaCliente: false, usaPag: false, usaVend: false, usaModoItens: false }
+    ],
+    FINANCEIRO: [
+      { id: "parcelas_venc", nome: "PARCELAS E VENCIMENTOS POR PERÍODO", desc: "PARCELAS DE PEDIDOS COM VENCIMENTO NO PERÍODO", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: false, usaModoItens: false },
+      { id: "media_prazos", nome: "MÉDIA DE PRAZOS POR CLIENTE", desc: "PRAZO MÉDIO EM DIAS CORRIDOS DE CADA CLIENTE", usaPeriodo: true, usaCliente: true, usaPag: true, usaVend: false, usaModoItens: false }
+    ],
+    ENTRADAS: [
+      { id: "notas_entrada", nome: "LISTAGEM DE NOTAS DE ENTRADA", desc: "NOTAS DE COMPRA LANÇADAS NO PERÍODO", usaPeriodo: true, usaCliente: false, usaPag: false, usaVend: false, usaModoItens: false }
+    ]
+  };
+
+  let categoriaAtual = "SAIDAS";
+  let relatorioAtualId = "faturamentos";
+  let modoItensAtual = "sem";
+  let pedidos = [];
+  let orcamentos = [];
+  let produtos = [];
+  let clientes = [];
+  let entradas = [];
+  let logoLoja = "";
+  let pedidosCacheAtual = [];
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+  }
+
+  function lerStorageJSON(chave) {
+    try {
+      const raw = window.localStorage.getItem(chave);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function lerStorageTexto(chave) {
+    try {
+      return window.localStorage.getItem(chave) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function hojeISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function addDiasISO(dataISO, dias) {
+    const [y, m, d] = (dataISO || hojeISO()).split("-").map(Number);
+    const base = new Date(y, (m || 1) - 1, d || 1);
+    base.setDate(base.getDate() + (Number(dias) || 0));
+    return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
+  }
+
+  function fmtDataBR(iso) {
+    if (!iso) return "—";
+    const [y, m, d] = iso.split("-");
+    if (!y || !m || !d) return iso;
+    return `${d}/${m}/${y}`;
+  }
+
+  function norm(s) {
+    return (s || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function fmtMoeda(v) {
+    return Number(v || 0).toFixed(2).replace(".", ",");
+  }
+
+  const PEDIDOS_FALLBACK = [
+    {
+      codigo: "000",
+      data: hojeISO(),
+      vendedor: "DANIEL",
+      entrega: "NOSSO CARRO",
+      clienteNome: "AUTO MECÂNICA SOUZA",
+      clienteDoc: "069.244.066-61",
+      itens: [
+        { codigo: "PD2192", descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX 1.0 / 1.4 2013 A 2019", marca: "FRAS-LE", qtd: 2, unitario: 94.50 },
+        { codigo: "129P8S220H", descricao: "SENSOR DE DESGASTE PASTILHA DE FREIO ASTRA / VECTRA", marca: "TSA", qtd: 1, unitario: 33.50 }
+      ],
+      desconto: 0,
+      frete: 0,
+      pagamento: "BOLETO",
+      parcelas: [
+        { dias: 30, vencimento: addDiasISO(hojeISO(), 30), valor: 74.17 },
+        { dias: 60, vencimento: addDiasISO(hojeISO(), 60), valor: 74.17 },
+        { dias: 90, vencimento: addDiasISO(hojeISO(), 90), valor: 74.16 }
+      ],
+      mediaDias: 60
+    }
+  ];
+
+  const PRODUTOS_FALLBACK = [
+    { codigo: "129P8S220H", descricao: "SENSOR DE DESGASTE PASTILHA DE FREIO ASTRA / VECTRA", marca: "TSA", estoque: 11, custo: 28.60, varejo: 42.90, atacado: 33.50 },
+    { codigo: "PD2192", descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX 1.0 / 1.4 2013 A 2019", marca: "FRAS-LE", estoque: 14, custo: 79.66, varejo: 118.90, atacado: 94.50 },
+    { codigo: "SYL1196", descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX / PRISMA / COBALT", marca: "SYL", estoque: 8, custo: 58.80, varejo: 98.00, atacado: 79.00 },
+    { codigo: "VKBA 3600", descricao: "KIT ROLAMENTO DE RODA DIANTEIRO PALIO / UNO MILLE / STRADA", marca: "SKF", estoque: 3, custo: 59.63, varejo: 89.00, atacado: 71.00 }
+  ];
+
+  const CLIENTES_FALLBACK = [
+    { codigo: "COD 1", nome: "AUTO MECÂNICA SOUZA", documento: "069.244.066-61", telefone: "9999999999", tabela: "ATACADO", cidade: "BELO HORIZONTE", uf: "MG" },
+    { codigo: "COD 2", nome: "CARLOS EDUARDO FERREIRA", documento: "321.654.987-00", telefone: "(31) 98744-1122", tabela: "VAREJO", cidade: "BELO HORIZONTE", uf: "MG" }
+  ];
+
+  function carregarDadosModulos() {
+    const peds = lerStorageJSON("dade_pedidos_v3");
+    const orcs = lerStorageJSON("dade_orcamentos_v1");
+    const prods = lerStorageJSON("dade_prod_simples_v4");
+    const clis = lerStorageJSON("dade_clientes_v1");
+    const ents = lerStorageJSON("dade_entradas_v1");
+
+    pedidos = (Array.isArray(peds) && peds.length) ? peds : PEDIDOS_FALLBACK;
+    orcamentos = Array.isArray(orcs) ? orcs : [];
+    produtos = (Array.isArray(prods) && prods.length) ? prods : PRODUTOS_FALLBACK;
+    clientes = (Array.isArray(clis) && clis.length) ? clis : CLIENTES_FALLBACK;
+    entradas = Array.isArray(ents) ? ents : [];
+    logoLoja = lerStorageTexto("dade_loja_logo");
+
+    popularSelectsFiltro();
+  }
+
+  function atualizarDadosStorage() {
+    carregarDadosModulos();
+    renderRelatorioAtual();
+  }
+
+  function popularSelectsFiltro() {
+    const selCli = document.getElementById("f-cliente");
+    const selVend = document.getElementById("f-vendedor");
+    const cliAtual = selCli.value;
+    const vendAtual = selVend.value;
+
+    const nomes = new Set();
+    clientes.forEach(c => { if (c.nome) nomes.add(c.nome.toUpperCase()); });
+    pedidos.forEach(p => { if (p.clienteNome) nomes.add(p.clienteNome.toUpperCase()); });
+    orcamentos.forEach(o => { if (o.clienteNome) nomes.add(o.clienteNome.toUpperCase()); });
+
+    selCli.innerHTML = `<option value="">TODOS OS CLIENTES</option>` +
+      Array.from(nomes).sort().map(n => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
+    selCli.value = cliAtual;
+
+    const vends = new Set();
+    pedidos.forEach(p => { if (p.vendedor) vends.add(p.vendedor.toUpperCase()); });
+    orcamentos.forEach(o => { if (o.vendedor) vends.add(o.vendedor.toUpperCase()); });
+
+    selVend.innerHTML = `<option value="">TODOS</option>` +
+      Array.from(vends).sort().map(v => `<option value="${v.replace(/"/g, "&quot;")}">${v}</option>`).join("");
+    selVend.value = vendAtual;
+  }
+
+  function setCategoria(cat, btnEl) {
+    categoriaAtual = cat;
+    document.querySelectorAll("#cat-tabs .cat-tab").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    document.getElementById("busca-rel-menu").value = "";
+    const lista = RELATORIOS_DEF[cat] || [];
+    if (lista.length) {
+      relatorioAtualId = lista[0].id;
+    }
+    renderMenuRelatorios();
+    atualizarConfigRelatorio();
+    renderRelatorioAtual();
+  }
+
+  function renderMenuRelatorios() {
+    const lista = RELATORIOS_DEF[categoriaAtual] || [];
+    const q = norm(document.getElementById("busca-rel-menu").value).trim();
+    const filtrados = q ? lista.filter(r => norm(r.nome).includes(q)) : lista;
+
+    const box = document.getElementById("rel-menu-list");
+    if (!filtrados.length) {
+      box.innerHTML = `<div style="padding:14px; text-align:center; font-size:11.5px; color:#6b7280;">NENHUM RELATÓRIO ENCONTRADO.</div>`;
+      return;
+    }
+
+    box.innerHTML = filtrados.map(r => `
+      <button type="button" class="rel-menu-btn ${r.id === relatorioAtualId ? "active" : ""}" onclick="selecionarRelatorio('${r.id}')">
+        ${r.nome}
+      </button>
+    `).join("");
+  }
+
+  function getDefAtual() {
+    const lista = RELATORIOS_DEF[categoriaAtual] || [];
+    return lista.find(r => r.id === relatorioAtualId) || lista[0];
+  }
+
+  function selecionarRelatorio(id) {
+    relatorioAtualId = id;
+    renderMenuRelatorios();
+    atualizarConfigRelatorio();
+    renderRelatorioAtual();
+  }
+
+  function setModoItens(modo, btnEl) {
+    modoItensAtual = modo;
+    document.querySelectorAll("#tabs-modo-itens .seg-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderRelatorioAtual();
+  }
+
+  function atualizarConfigRelatorio() {
+    const def = getDefAtual();
+    if (!def) return;
+    document.getElementById("rel-titulo").textContent = def.nome;
+    document.getElementById("rel-sub").textContent = def.desc;
+
+    document.getElementById("tabs-modo-itens").style.display = def.usaModoItens ? "inline-flex" : "none";
+    document.getElementById("tabs-periodo").style.display = def.usaPeriodo ? "inline-flex" : "none";
+    document.getElementById("wrap-dt-ini").style.display = def.usaPeriodo ? "block" : "none";
+    document.getElementById("wrap-dt-fim").style.display = def.usaPeriodo ? "block" : "none";
+    document.getElementById("wrap-cliente").style.display = def.usaCliente ? "block" : "none";
+    document.getElementById("wrap-pagamento").style.display = def.usaPag ? "block" : "none";
+    document.getElementById("wrap-vendedor").style.display = def.usaVend ? "block" : "none";
+
+    const temFiltro = def.usaPeriodo || def.usaCliente || def.usaPag || def.usaVend;
+    document.getElementById("filter-fields").style.display = temFiltro ? "grid" : "none";
+    document.getElementById("rel-panel-head").style.marginBottom = temFiltro ? "10px" : "0";
+  }
+
+  function setPeriodoRapido(tipo, btnEl) {
+    document.querySelectorAll("#tabs-periodo .seg-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+
+    const hoje = hojeISO();
+    const [y, m] = hoje.split("-").map(Number);
+
+    if (tipo === "hoje") {
+      document.getElementById("f-data-ini").value = hoje;
+      document.getElementById("f-data-fim").value = hoje;
+    } else if (tipo === "7dias") {
+      document.getElementById("f-data-ini").value = addDiasISO(hoje, -6);
+      document.getElementById("f-data-fim").value = hoje;
+    } else if (tipo === "mes") {
+      const lastCur = new Date(y, m, 0);
+      document.getElementById("f-data-ini").value = `${y}-${String(m).padStart(2, "0")}-01`;
+      document.getElementById("f-data-fim").value = `${y}-${String(m).padStart(2, "0")}-${String(lastCur.getDate()).padStart(2, "0")}`;
+    } else if (tipo === "mes_ant") {
+      const firstPrev = new Date(y, m - 2, 1);
+      const lastPrev = new Date(y, m - 1, 0);
+      document.getElementById("f-data-ini").value = `${firstPrev.getFullYear()}-${String(firstPrev.getMonth() + 1).padStart(2, "0")}-01`;
+      document.getElementById("f-data-fim").value = `${lastPrev.getFullYear()}-${String(lastPrev.getMonth() + 1).padStart(2, "0")}-${String(lastPrev.getDate()).padStart(2, "0")}`;
+    } else {
+      document.getElementById("f-data-ini").value = "";
+      document.getElementById("f-data-fim").value = "";
+    }
+    renderRelatorioAtual();
+  }
+
+  function aoMudarDataManual() {
+    document.querySelectorAll("#tabs-periodo .seg-btn").forEach(b => b.classList.remove("active"));
+    renderRelatorioAtual();
+  }
+
+  function limparFiltros() {
+    document.getElementById("f-cliente").value = "";
+    document.getElementById("f-pagamento").value = "";
+    document.getElementById("f-vendedor").value = "";
+    const btns = document.querySelectorAll("#tabs-periodo .seg-btn");
+    setPeriodoRapido("mes", btns[2]);
+  }
+
+  function calcSubPed(ped) {
+    return (ped.itens || []).reduce((acc, it) => acc + ((Number(it.qtd) || 0) * (Number(it.unitario) || 0)), 0);
+  }
+
+  function calcTotalPed(ped) {
+    const sub = calcSubPed(ped);
+    const desc = Number(ped.desconto) || 0;
+    const frete = Number(ped.frete) || 0;
+    return Math.max(0, +(sub - desc + frete).toFixed(2));
+  }
+
+  function calcMediaPed(ped) {
+    if (ped.parcelas && ped.parcelas.length) {
+      const s = ped.parcelas.reduce((acc, x) => acc + (Number(x.dias) || 0), 0);
+      return +(s / ped.parcelas.length).toFixed(1);
+    }
+    return Number(ped.mediaDias) || 0;
+  }
+
+  function filtrarListaDocs(origem) {
+    const dtIni = document.getElementById("f-data-ini").value;
+    const dtFim = document.getElementById("f-data-fim").value;
+    const cli = norm(document.getElementById("f-cliente").value).trim();
+    const pag = norm(document.getElementById("f-pagamento").value).trim();
+    const vend = norm(document.getElementById("f-vendedor").value).trim();
+
+    return origem
+      .filter(p => {
+        if (dtIni && p.data && p.data < dtIni) return false;
+        if (dtFim && p.data && p.data > dtFim) return false;
+        if (cli && norm(p.clienteNome) !== cli) return false;
+        if (pag && norm(p.pagamento) !== pag) return false;
+        if (vend && norm(p.vendedor) !== vend) return false;
+        return true;
+      })
+      .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+  }
+
+  function renderRelatorioAtual() {
+    const id = relatorioAtualId;
+    const sumEl = document.getElementById("summary-cards");
+    const thead = document.getElementById("rel-thead");
+    const tbody = document.getElementById("rel-tbody");
+    const txtSel = document.getElementById("txt-sel");
+
+    const peds = filtrarListaDocs(pedidos);
+    pedidosCacheAtual = peds;
+
+    if (id === "faturamentos" || id === "vendas_periodo_modo") {
+      const total = peds.reduce((a, p) => a + calcTotalPed(p), 0);
+      const ticket = peds.length ? total / peds.length : 0;
+      const media = peds.length ? +(peds.reduce((a, p) => a + calcMediaPed(p), 0) / peds.length).toFixed(1) : 0;
+      const pecas = peds.reduce((a, p) => a + (p.itens || []).reduce((s, it) => s + (Number(it.qtd) || 0), 0), 0);
+      const comItens = modoItensAtual === "com";
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>PEDIDOS</small><strong>${peds.length}</strong><div class="sum-sub">${pecas} PEÇAS</div></div>
+        <div class="sum-card highlight"><small>TOTAL FATURADO</small><strong>R$ ${fmtMoeda(total)}</strong><div class="sum-sub">${comItens ? "MODO COM ITENS" : "MODO SEM ITENS"}</div></div>
+        <div class="sum-card"><small>TICKET MÉDIO</small><strong>R$ ${fmtMoeda(ticket)}</strong><div class="sum-sub">POR PEDIDO</div></div>
+        <div class="sum-card"><small>PRAZO MÉDIO</small><strong>${media} DIAS</strong><div class="sum-sub">DIAS CORRIDOS</div></div>
+      `;
+
+      thead.innerHTML = `<tr><th>Nº PEDIDO</th><th>DATA</th><th>CLIENTE</th><th>VENDEDOR</th><th>PAGAMENTO</th><th>ENTREGA</th><th>TOTAL</th></tr>`;
+
+      if (!peds.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:26px; color:#6b7280;">NENHUM PEDIDO ENCONTRADO NO PERÍODO.</td></tr>`;
+        txtSel.textContent = "NENHUM PEDIDO ENCONTRADO NO PERÍODO SELECIONADO";
+        return;
+      }
+
+      const linhasHtml = peds.map((p, idx) => {
+        const pedRow = `
+          <tr class="clickable" onclick="abrirDetalhePedido(${idx})">
+            <td data-label="Nº" class="td-cod">Nº ${(p.codigo || "").toUpperCase()}</td>
+            <td data-label="DATA">${fmtDataBR(p.data)}</td>
+            <td data-label="CLIENTE" class="td-desc">${(p.clienteNome || "—").toUpperCase()}</td>
+            <td data-label="VENDEDOR">${(p.vendedor || "—").toUpperCase()}</td>
+            <td data-label="PAGAMENTO">${(p.pagamento || "À VISTA").toUpperCase()}</td>
+            <td data-label="ENTREGA">${(p.entrega || "RETIRA").toUpperCase()}</td>
+            <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(calcTotalPed(p))}</td>
+          </tr>
+        `;
+        if (!comItens) return pedRow;
+
+        const itensRows = (p.itens || []).map(it => {
+          const q = Number(it.qtd) || 0;
+          const unit = Number(it.unitario) || 0;
+          const sub = q * unit;
+          return `
+            <tr class="tr-item-sub">
+              <td data-label="ITEM">↳ ITEM</td>
+              <td data-label="CÓD. FAB.">${(it.codigo || "—").toUpperCase()}</td>
+              <td data-label="PRODUTO">${(it.descricao || "—").toUpperCase()}</td>
+              <td data-label="MARCA">${(it.marca || "—").toUpperCase()}</td>
+              <td data-label="QTD.">${q} UN.</td>
+              <td data-label="UNITÁRIO">UNIT. R$ ${fmtMoeda(unit)}</td>
+              <td data-label="SUBTOTAL">R$ ${fmtMoeda(sub)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return pedRow + itensRows;
+      }).join("");
+
+      const totalRow = (comItens || id === "vendas_periodo_modo")
+        ? `<tr class="tr-total-final"><td colspan="6" style="text-align:right;">TOTAL GERAL DO PERÍODO (${comItens ? "COM ITENS" : "SEM ITENS"}):</td><td data-label="TOTAL GERAL">R$ ${fmtMoeda(total)}</td></tr>`
+        : "";
+
+      tbody.innerHTML = linhasHtml + totalRow;
+      txtSel.textContent = comItens
+        ? `EXIBINDO ${peds.length} PEDIDOS COM ITENS — TOTAL DO PERÍODO: R$ ${fmtMoeda(total)}`
+        : "CLIQUE EM UM PEDIDO DA TABELA PARA VER OS ITENS E PARCELAS";
+      return;
+    }
+
+    if (id === "vendas_detalhadas") {
+      const linhas = [];
+      peds.forEach(p => {
+        (p.itens || []).forEach(it => {
+          linhas.push({
+            ped: p.codigo,
+            data: p.data,
+            cliente: p.clienteNome,
+            codigo: it.codigo,
+            descricao: it.descricao,
+            qtd: Number(it.qtd) || 0,
+            unit: Number(it.unitario) || 0,
+            sub: (Number(it.qtd) || 0) * (Number(it.unitario) || 0)
+          });
+        });
+      });
+      const totVal = linhas.reduce((a, l) => a + l.sub, 0);
+      const totQtd = linhas.reduce((a, l) => a + l.qtd, 0);
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>PEDIDOS</small><strong>${peds.length}</strong></div>
+        <div class="sum-card"><small>ITENS LANÇADOS</small><strong>${linhas.length}</strong></div>
+        <div class="sum-card"><small>PEÇAS VENDIDAS</small><strong>${totQtd} UN.</strong></div>
+        <div class="sum-card highlight"><small>TOTAL DOS ITENS</small><strong>R$ ${fmtMoeda(totVal)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>PEDIDO</th><th>DATA</th><th>CLIENTE</th><th>CÓD. FAB.</th><th>PRODUTO</th><th>QTD.</th><th>SUBTOTAL</th></tr>`;
+      tbody.innerHTML = linhas.length
+        ? linhas.map(l => `
+            <tr>
+              <td data-label="PEDIDO" class="td-cod">Nº ${(l.ped || "").toUpperCase()}</td>
+              <td data-label="DATA">${fmtDataBR(l.data)}</td>
+              <td data-label="CLIENTE">${(l.cliente || "—").toUpperCase()}</td>
+              <td data-label="CÓD. FAB." class="td-cod">${(l.codigo || "—").toUpperCase()}</td>
+              <td data-label="PRODUTO" class="td-desc">${(l.descricao || "—").toUpperCase()}</td>
+              <td data-label="QTD.">${l.qtd}</td>
+              <td data-label="SUBTOTAL" class="td-preco">R$ ${fmtMoeda(l.sub)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center; padding:26px; color:#6b7280;">NENHUM ITEM VENDIDO NO PERÍODO.</td></tr>`;
+      txtSel.textContent = `${linhas.length} ITENS EXIBIDOS`;
+      return;
+    }
+
+    if (id === "total_especie") {
+      const especies = ["À VISTA", "PIX", "BOLETO", "CRÉDITO"];
+      const mapa = {};
+      especies.forEach(e => { mapa[e] = { nome: e, qtd: 0, total: 0 }; });
+      peds.forEach(p => {
+        const fp = (p.pagamento || "À VISTA").toUpperCase();
+        if (!mapa[fp]) mapa[fp] = { nome: fp, qtd: 0, total: 0 };
+        mapa[fp].qtd += 1;
+        mapa[fp].total += calcTotalPed(p);
+      });
+      const totGeral = peds.reduce((a, p) => a + calcTotalPed(p), 0);
+
+      sumEl.innerHTML = especies.map(e => `
+        <div class="sum-card ${e === "PIX" ? "highlight" : ""}">
+          <small>${e}</small>
+          <strong>R$ ${fmtMoeda(mapa[e].total)}</strong>
+          <div class="sum-sub">${mapa[e].qtd} PEDIDOS</div>
+        </div>
+      `).join("");
+
+      thead.innerHTML = `<tr><th>FORMA DE PAGAMENTO</th><th>QTD. PEDIDOS</th><th>PARTICIPAÇÃO (%)</th><th>TOTAL (R$)</th></tr>`;
+      tbody.innerHTML = Object.values(mapa).map(r => {
+        const pct = totGeral > 0 ? ((r.total / totGeral) * 100).toFixed(1).replace(".", ",") : "0,0";
+        return `
+          <tr>
+            <td data-label="FORMA" class="td-desc">${r.nome}</td>
+            <td data-label="QTD." class="td-cod">${r.qtd}</td>
+            <td data-label="%">${pct}%</td>
+            <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(r.total)}</td>
+          </tr>
+        `;
+      }).join("");
+      txtSel.textContent = `TOTAL GERAL NO PERÍODO: R$ ${fmtMoeda(totGeral)}`;
+      return;
+    }
+
+    if (id === "resumo_cliente") {
+      const mapa = new Map();
+      peds.forEach(p => {
+        const nome = (p.clienteNome || "CONSUMIDOR BALCÃO").toUpperCase();
+        const item = mapa.get(nome) || { nome, doc: p.clienteDoc || "—", qtd: 0, total: 0, ultima: p.data || "" };
+        item.qtd += 1;
+        item.total += calcTotalPed(p);
+        if ((p.data || "") > item.ultima) item.ultima = p.data || "";
+        mapa.set(nome, item);
+      });
+      const linhas = Array.from(mapa.values()).sort((a, b) => b.total - a.total);
+      const totGeral = linhas.reduce((a, c) => a + c.total, 0);
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>CLIENTES ATENDIDOS</small><strong>${linhas.length}</strong></div>
+        <div class="sum-card"><small>TOTAL DE PEDIDOS</small><strong>${peds.length}</strong></div>
+        <div class="sum-card highlight"><small>TOTAL FATURADO</small><strong>R$ ${fmtMoeda(totGeral)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CLIENTE</th><th>CPF / CNPJ</th><th>PEDIDOS</th><th>ÚLTIMA COMPRA</th><th>TICKET MÉDIO</th><th>TOTAL</th></tr>`;
+      tbody.innerHTML = linhas.length
+        ? linhas.map(c => `
+            <tr>
+              <td data-label="CLIENTE" class="td-desc">${c.nome}</td>
+              <td data-label="DOC">${c.doc}</td>
+              <td data-label="PEDIDOS" class="td-cod">${c.qtd}</td>
+              <td data-label="ÚLTIMA">${fmtDataBR(c.ultima)}</td>
+              <td data-label="MÉDIO">R$ ${fmtMoeda(c.total / c.qtd)}</td>
+              <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(c.total)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; padding:26px; color:#6b7280;">NENHUMA VENDA PARA CLIENTES NO PERÍODO.</td></tr>`;
+      txtSel.textContent = `${linhas.length} CLIENTES COM COMPRAS NO PERÍODO`;
+      return;
+    }
+
+    if (id === "curva_abc") {
+      const mapa = new Map();
+      peds.forEach(p => {
+        (p.itens || []).forEach(it => {
+          const cod = (it.codigo || "SEM CÓD.").toUpperCase();
+          const cur = mapa.get(cod) || { codigo: cod, descricao: (it.descricao || "—").toUpperCase(), marca: (it.marca || "—").toUpperCase(), qtd: 0, total: 0 };
+          const q = Number(it.qtd) || 0;
+          cur.qtd += q;
+          cur.total += q * (Number(it.unitario) || 0);
+          mapa.set(cod, cur);
+        });
+      });
+      const linhas = Array.from(mapa.values()).sort((a, b) => b.total - a.total);
+      const totGeral = linhas.reduce((a, x) => a + x.total, 0);
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>ITENS DISTINTOS</small><strong>${linhas.length}</strong></div>
+        <div class="sum-card"><small>PEÇAS VENDIDAS</small><strong>${linhas.reduce((a, x) => a + x.qtd, 0)} UN.</strong></div>
+        <div class="sum-card highlight"><small>TOTAL FATURADO</small><strong>R$ ${fmtMoeda(totGeral)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CÓD. FAB.</th><th>PRODUTO</th><th>MARCA</th><th>QTD. VENDIDA</th><th>% FATURAMENTO</th><th>TOTAL</th></tr>`;
+      tbody.innerHTML = linhas.length
+        ? linhas.map(r => {
+            const pct = totGeral > 0 ? ((r.total / totGeral) * 100).toFixed(1).replace(".", ",") : "0,0";
+            return `
+              <tr>
+                <td data-label="CÓD. FAB." class="td-cod">${r.codigo}</td>
+                <td data-label="PRODUTO" class="td-desc">${r.descricao}</td>
+                <td data-label="MARCA">${r.marca}</td>
+                <td data-label="QTD." class="td-cod">${r.qtd} UN.</td>
+                <td data-label="%">${pct}%</td>
+                <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(r.total)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6" style="text-align:center; padding:26px; color:#6b7280;">NENHUM PRODUTO VENDIDO NO PERÍODO.</td></tr>`;
+      txtSel.textContent = "ORDENADO DO MAIOR PARA O MENOR FATURAMENTO";
+      return;
+    }
+
+    if (id === "orcamentos") {
+      const orcs = filtrarListaDocs(orcamentos);
+      const tot = orcs.reduce((a, o) => a + calcTotalPed(o), 0);
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>ORÇAMENTOS</small><strong>${orcs.length}</strong></div>
+        <div class="sum-card highlight"><small>TOTAL ORÇADO</small><strong>R$ ${fmtMoeda(tot)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>Nº ORÇ.</th><th>DATA</th><th>CLIENTE</th><th>VENDEDOR</th><th>STATUS</th><th>TOTAL</th></tr>`;
+      tbody.innerHTML = orcs.length
+        ? orcs.map(o => `
+            <tr>
+              <td data-label="Nº" class="td-cod">Nº ${(o.codigo || "").toUpperCase()}</td>
+              <td data-label="DATA">${fmtDataBR(o.data)}</td>
+              <td data-label="CLIENTE" class="td-desc">${(o.clienteNome || "—").toUpperCase()}</td>
+              <td data-label="VENDEDOR">${(o.vendedor || "—").toUpperCase()}</td>
+              <td data-label="STATUS">${(o.status || "ABERTO").toUpperCase()}</td>
+              <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(calcTotalPed(o))}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; padding:26px; color:#6b7280;">NENHUM ORÇAMENTO REGISTRADO NO PERÍODO.</td></tr>`;
+      txtSel.textContent = `${orcs.length} ORÇAMENTOS NO PERÍODO`;
+      return;
+    }
+
+    if (id === "estoque_atual" || id === "estoque_zerado") {
+      const lista = id === "estoque_zerado"
+        ? produtos.filter(p => (Number(p.estoque) || 0) < 5)
+        : produtos;
+      const totUn = lista.reduce((a, p) => a + (Number(p.estoque) || 0), 0);
+      const totCusto = lista.reduce((a, p) => a + ((Number(p.estoque) || 0) * (Number(p.custo) || 0)), 0);
+      const totVenda = lista.reduce((a, p) => a + ((Number(p.estoque) || 0) * (Number(p.varejo) || 0)), 0);
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>PRODUTOS</small><strong>${lista.length}</strong></div>
+        <div class="sum-card"><small>UNIDADES</small><strong>${totUn} UN.</strong></div>
+        <div class="sum-card"><small>CUSTO TOTAL</small><strong>R$ ${fmtMoeda(totCusto)}</strong></div>
+        <div class="sum-card highlight"><small>VENDA POTENCIAL</small><strong>R$ ${fmtMoeda(totVenda)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CÓD. FAB.</th><th>PRODUTO</th><th>MARCA</th><th>ESTOQUE</th><th>CUSTO UNIT.</th><th>VENDA VAREJO</th><th>TOTAL ESTOQUE</th></tr>`;
+      tbody.innerHTML = lista.length
+        ? lista.map(p => {
+            const q = Number(p.estoque) || 0;
+            return `
+              <tr>
+                <td data-label="CÓD. FAB." class="td-cod">${(p.codigo || "").toUpperCase()}</td>
+                <td data-label="PRODUTO" class="td-desc">${(p.descricao || "").toUpperCase()}</td>
+                <td data-label="MARCA">${(p.marca || "—").toUpperCase()}</td>
+                <td data-label="ESTOQUE" class="td-cod">${q === 0 ? "ZERADO (0)" : `${q} UN.`}</td>
+                <td data-label="CUSTO">R$ ${fmtMoeda(p.custo)}</td>
+                <td data-label="VAREJO">R$ ${fmtMoeda(p.varejo)}</td>
+                <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(q * (Number(p.varejo) || 0))}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" style="text-align:center; padding:26px; color:#6b7280;">NENHUM PRODUTO ENCONTRADO.</td></tr>`;
+      txtSel.textContent = `${lista.length} PRODUTOS LISTADOS`;
+      return;
+    }
+
+    if (id === "cad_clientes") {
+      const cliFiltro = norm(document.getElementById("f-cliente").value).trim();
+      const lista = cliFiltro ? clientes.filter(c => norm(c.nome) === cliFiltro) : clientes;
+      const atac = lista.filter(c => (c.tabela || "").toUpperCase() === "ATACADO").length;
+
+      sumEl.innerHTML = `
+        <div class="sum-card highlight"><small>TOTAL DE CLIENTES</small><strong>${lista.length}</strong></div>
+        <div class="sum-card"><small>TABELA ATACADO</small><strong>${atac}</strong></div>
+        <div class="sum-card"><small>TABELA VAREJO</small><strong>${lista.length - atac}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CÓD.</th><th>NOME / RAZÃO SOCIAL</th><th>CPF / CNPJ</th><th>TELEFONE</th><th>CIDADE / UF</th><th>TABELA</th></tr>`;
+      tbody.innerHTML = lista.length
+        ? lista.map(c => `
+            <tr>
+              <td data-label="CÓD." class="td-cod">${(c.codigo || "").toUpperCase()}</td>
+              <td data-label="CLIENTE" class="td-desc">${(c.nome || "").toUpperCase()}</td>
+              <td data-label="DOC">${(c.documento || "—").toUpperCase()}</td>
+              <td data-label="TEL">${(c.telefone || "—").toUpperCase()}</td>
+              <td data-label="CIDADE">${[c.cidade, c.uf].filter(Boolean).join(" / ").toUpperCase() || "—"}</td>
+              <td data-label="TABELA" class="td-preco">${(c.tabela || "VAREJO").toUpperCase()}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; padding:26px; color:#6b7280;">NENHUM CLIENTE CADASTRADO.</td></tr>`;
+      txtSel.textContent = `${lista.length} CLIENTES CADASTRADOS`;
+      return;
+    }
+
+    if (id === "cad_produtos") {
+      sumEl.innerHTML = `
+        <div class="sum-card highlight"><small>PRODUTOS CADASTRADOS</small><strong>${produtos.length}</strong></div>
+        <div class="sum-card"><small>UNIDADES EM ESTOQUE</small><strong>${produtos.reduce((a, p) => a + (Number(p.estoque) || 0), 0)} UN.</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CÓD. FAB.</th><th>PRODUTO</th><th>MARCA</th><th>ESTOQUE</th><th>CUSTO</th><th>VAREJO</th><th>ATACADO</th></tr>`;
+      tbody.innerHTML = produtos.map(p => `
+        <tr>
+          <td data-label="CÓD. FAB." class="td-cod">${(p.codigo || "").toUpperCase()}</td>
+          <td data-label="PRODUTO" class="td-desc">${(p.descricao || "").toUpperCase()}</td>
+          <td data-label="MARCA">${(p.marca || "—").toUpperCase()}</td>
+          <td data-label="ESTOQUE">${Number(p.estoque) || 0} UN.</td>
+          <td data-label="CUSTO">R$ ${fmtMoeda(p.custo)}</td>
+          <td data-label="VAREJO" class="td-preco">R$ ${fmtMoeda(p.varejo)}</td>
+          <td data-label="ATACADO">R$ ${fmtMoeda(p.atacado)}</td>
+        </tr>
+      `).join("");
+      txtSel.textContent = `${produtos.length} PRODUTOS NO CATÁLOGO`;
+      return;
+    }
+
+    if (id === "parcelas_venc") {
+      const dtIni = document.getElementById("f-data-ini").value;
+      const dtFim = document.getElementById("f-data-fim").value;
+      const cli = norm(document.getElementById("f-cliente").value).trim();
+      const pag = norm(document.getElementById("f-pagamento").value).trim();
+
+      const parcs = [];
+      pedidos.forEach(p => {
+        if (cli && norm(p.clienteNome) !== cli) return;
+        if (pag && norm(p.pagamento) !== pag) return;
+        (p.parcelas || []).forEach((par, pi) => {
+          const v = par.vencimento || p.data;
+          if (dtIni && v < dtIni) return;
+          if (dtFim && v > dtFim) return;
+          parcs.push({
+            ped: p.codigo,
+            cliente: p.clienteNome,
+            forma: p.pagamento,
+            parcela: `${pi + 1}ª PARC.`,
+            dias: par.dias || 0,
+            vencimento: v,
+            valor: Number(par.valor) || 0
+          });
+        });
+      });
+      parcs.sort((a, b) => (a.vencimento || "").localeCompare(b.vencimento || ""));
+      const totParc = parcs.reduce((a, x) => a + x.valor, 0);
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>PARCELAS NO PERÍODO</small><strong>${parcs.length}</strong></div>
+        <div class="sum-card highlight"><small>TOTAL A RECEBER</small><strong>R$ ${fmtMoeda(totParc)}</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>VENCIMENTO</th><th>PEDIDO</th><th>PARCELA</th><th>CLIENTE</th><th>PAGAMENTO</th><th>PRAZO</th><th>VALOR</th></tr>`;
+      tbody.innerHTML = parcs.length
+        ? parcs.map(x => `
+            <tr>
+              <td data-label="VENCIMENTO" class="td-cod">${fmtDataBR(x.vencimento)}</td>
+              <td data-label="PEDIDO" class="td-cod">Nº ${(x.ped || "").toUpperCase()}</td>
+              <td data-label="PARCELA">${x.parcela}</td>
+              <td data-label="CLIENTE" class="td-desc">${(x.cliente || "—").toUpperCase()}</td>
+              <td data-label="PAGAMENTO">${(x.forma || "—").toUpperCase()}</td>
+              <td data-label="PRAZO">${x.dias} DIAS</td>
+              <td data-label="VALOR" class="td-preco">R$ ${fmtMoeda(x.valor)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center; padding:26px; color:#6b7280;">NENHUMA PARCELA COM VENCIMENTO NESTE PERÍODO.</td></tr>`;
+      txtSel.textContent = `${parcs.length} PARCELAS LISTADAS`;
+      return;
+    }
+
+    if (id === "media_prazos") {
+      const mapa = new Map();
+      peds.forEach(p => {
+        const nome = (p.clienteNome || "CONSUMIDOR BALCÃO").toUpperCase();
+        const cur = mapa.get(nome) || { nome, qtd: 0, somaMedia: 0, total: 0 };
+        cur.qtd += 1;
+        cur.somaMedia += calcMediaPed(p);
+        cur.total += calcTotalPed(p);
+        mapa.set(nome, cur);
+      });
+      const linhas = Array.from(mapa.values()).sort((a, b) => b.total - a.total);
+      const mediaGeral = peds.length ? +(peds.reduce((a, p) => a + calcMediaPed(p), 0) / peds.length).toFixed(1) : 0;
+
+      sumEl.innerHTML = `
+        <div class="sum-card"><small>CLIENTES</small><strong>${linhas.length}</strong></div>
+        <div class="sum-card highlight"><small>MÉDIA GERAL DE PRAZO</small><strong>${mediaGeral} DIAS</strong></div>
+      `;
+      thead.innerHTML = `<tr><th>CLIENTE</th><th>PEDIDOS</th><th>PRAZO MÉDIO (DIAS CORRIDOS)</th><th>TOTAL COMPRADO</th></tr>`;
+      tbody.innerHTML = linhas.length
+        ? linhas.map(c => `
+            <tr>
+              <td data-label="CLIENTE" class="td-desc">${c.nome}</td>
+              <td data-label="PEDIDOS" class="td-cod">${c.qtd}</td>
+              <td data-label="PRAZO MÉDIO" class="td-cod">${(c.somaMedia / c.qtd).toFixed(1).replace(".", ",")} DIAS</td>
+              <td data-label="TOTAL" class="td-preco">R$ ${fmtMoeda(c.total)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="text-align:center; padding:26px; color:#6b7280;">NENHUM DADO PARA O PERÍODO.</td></tr>`;
+      txtSel.textContent = "MÉDIA DE DIAS CORRIDOS POR CLIENTE";
+      return;
+    }
+
+    sumEl.innerHTML = `
+      <div class="sum-card"><small>NOTAS DE ENTRADA</small><strong>${entradas.length}</strong></div>
+      <div class="sum-card highlight"><small>TOTAL ENTRADAS</small><strong>R$ ${fmtMoeda(0)}</strong></div>
+    `;
+    thead.innerHTML = `<tr><th>Nº NOTA</th><th>DATA</th><th>FORNECEDOR</th><th>TOTAL</th></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:26px; color:#6b7280;">NENHUMA NOTA DE ENTRADA LANÇADA NO PERÍODO.</td></tr>`;
+    txtSel.textContent = "MÓDULO DE ENTRADAS PRONTO PARA RECEBER NOTAS";
+  }
+
+  function abrirDetalhePedido(idxCache) {
+    const p = pedidosCacheAtual[idxCache];
+    if (!p) return;
+    document.getElementById("det-titulo").textContent = `PEDIDO Nº ${(p.codigo || "").toUpperCase()}`;
+
+    const itensHtml = (p.itens || []).map(it => {
+      const sub = (Number(it.qtd) || 0) * (Number(it.unitario) || 0);
+      return `
+        <tr>
+          <td class="td-cod">${(it.codigo || "").toUpperCase()}</td>
+          <td class="td-desc">${(it.descricao || "").toUpperCase()}</td>
+          <td>${Number(it.qtd) || 0}</td>
+          <td>R$ ${fmtMoeda(it.unitario)}</td>
+          <td class="td-preco">R$ ${fmtMoeda(sub)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("det-corpo").innerHTML = `
+      <div class="info-grid">
+        <div class="info-cell"><small>CLIENTE</small><strong>${(p.clienteNome || "—").toUpperCase()}</strong></div>
+        <div class="info-cell"><small>DATA</small><strong>${fmtDataBR(p.data)}</strong></div>
+        <div class="info-cell"><small>VENDEDOR</small><strong>${(p.vendedor || "—").toUpperCase()}</strong></div>
+        <div class="info-cell"><small>PAGAMENTO</small><strong>${(p.pagamento || "À VISTA").toUpperCase()}</strong></div>
+        <div class="info-cell"><small>ENTREGA</small><strong>${(p.entrega || "RETIRA").toUpperCase()}</strong></div>
+        <div class="info-cell"><small>TOTAL DO PEDIDO</small><strong>R$ ${fmtMoeda(calcTotalPed(p))}</strong></div>
+      </div>
+      <div class="table-wrap" style="max-height:260px;">
+        <table>
+          <thead><tr><th>CÓD. FAB.</th><th>DESCRIÇÃO</th><th>QTD.</th><th>UNITÁRIO</th><th>SUBTOTAL</th></tr></thead>
+          <tbody>${itensHtml || `<tr><td colspan="5">SEM ITENS</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById("modal-detalhe").classList.add("open");
+  }
+
+  function fecharDetalhe() {
+    document.getElementById("modal-detalhe").classList.remove("open");
+  }
+
+  function montarImpressaoRelatorio() {
+    const def = getDefAtual();
+    const dtIni = document.getElementById("f-data-ini").value;
+    const dtFim = document.getElementById("f-data-fim").value;
+    const cli = document.getElementById("f-cliente").value || "TODOS";
+    const periodoTxt = def && def.usaPeriodo
+      ? ((dtIni || dtFim) ? `${fmtDataBR(dtIni)} ATÉ ${fmtDataBR(dtFim)}` : "TODO O PERÍODO")
+      : "POSIÇÃO ATUAL";
+    const modoTxt = def && def.usaModoItens
+      ? ` • ${modoItensAtual === "com" ? "COM ITENS" : "SEM ITENS"}`
+      : "";
+
+    const logoHtml = logoLoja ? `<img src="${logoLoja}" class="print-logo" alt="LOGO">` : "";
+    const sumHtml = Array.from(document.querySelectorAll("#summary-cards .sum-card")).slice(0, 4).map(el => `
+      <div class="print-kpi">${el.innerHTML}</div>
+    `).join("");
+
+    document.getElementById("area-impressao").innerHTML = `
+      <div class="print-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          ${logoHtml}
+          <div>
+            <h2 style="font-size:15px;">${LOJA_NOME}</h2>
+            <div style="font-size:10.5px;">TEL: ${LOJA_TEL} • CNPJ: ${LOJA_CNPJ}</div>
+          </div>
+        </div>
+        <div style="text-align:right; font-size:11px;">
+          <strong style="font-size:13px;">${def ? def.nome : "RELATÓRIO"}${modoTxt}</strong>
+          <div>PERÍODO: ${periodoTxt}</div>
+          ${def && def.usaCliente ? `<div>CLIENTE: ${cli.toUpperCase()}</div>` : ""}
+        </div>
+      </div>
+
+      <div class="print-kpis">${sumHtml}</div>
+
+      <table class="print-table">
+        <thead>${document.getElementById("rel-thead").innerHTML}</thead>
+        <tbody>${document.getElementById("rel-tbody").innerHTML}</tbody>
+      </table>
+    `;
+  }
+
+  // Imprime usando o nome da empresa como nome sugerido do arquivo PDF.
+  function imprimirComTitulo(titulo) {
+    const original = document.title;
+    document.title = titulo;
+    const dentro = window.parent !== window;
+    if (dentro) window.parent.postMessage({ tituloImpressao: titulo }, "*");
+    setTimeout(function() {
+      window.print();
+      document.title = original;
+      if (dentro) window.parent.postMessage({ tituloImpressao: "" }, "*");
+    }, 150);
+  }
+
+  function imprimirRelatorio() {
+    montarImpressaoRelatorio();
+    imprimirComTitulo(`${LOJA_NOME} - RELATORIO ${relatorioAtualId.toUpperCase()}`);
+  }
+
+  function salvarRelatorioPDF() {
+    montarImpressaoRelatorio();
+    alert('NA JANELA QUE VAI ABRIR, ESCOLHA "SALVAR COMO PDF" NO DESTINO DA IMPRESSORA E CLIQUE EM SALVAR.');
+    imprimirComTitulo(`${LOJA_NOME} - RELATORIO ${relatorioAtualId.toUpperCase()}`);
+  }
+
+  function consultaRapida(nome) {
+    const mapMod = {
+      "início": "home",
+      "inicio": "home",
+      "pedidos": "vendas",
+      "pedido de venda": "vendas",
+      "pedido de vendas": "vendas",
+      "vendas": "vendas",
+      "produtos": "produtos",
+      "clientes": "clientes",
+      "relatórios": "relatorios",
+      "relatorios": "relatorios",
+      "orçamento": "orcamento",
+      "orçamentos": "orcamento",
+      "nota de entrada": "entrada",
+      "entrada": "entrada",
+      "ofertas": "ofertas",
+      "destaques": "destaques"
+    };
+
+    const chave = (nome || "").toLowerCase().trim();
+    if (chave === "início" || chave === "inicio" || chave === "home") {
+      if (window.parent && typeof window.parent.irParaHome === "function") {
+        window.parent.irParaHome();
+      }
+      return;
+    }
+
+    const modId = mapMod[chave] || "relatorios";
+    if (window.parent && typeof window.parent.abrirPorCimaVisualizacao === "function") {
+      window.parent.abrirPorCimaVisualizacao(modId);
+    }
+  }
+
+  function fecharConsulta() {}
+
+  carregarDadosModulos();
+  renderMenuRelatorios();
+  atualizarConfigRelatorio();
+  setPeriodoRapido("mes", document.querySelectorAll("#tabs-periodo .seg-btn")[2]);
+</script>
+<script>
+  // Navegação do menu superior e lateral (versão 4).
+  // Dentro do index.html: avisa o principal. Aberto sozinho: este próprio arquivo abre as telas por cima.
+  (function() {
+    var ARQ = { vendas: "modulopedidos.html", clientes: "moduloclientes.html", produtos: "moduloprodutos.html", relatorios: "modulorelatorios.html" };
+    var NOMES = { "INICIO": "home", "HOME": "home", "INICIAR": "home", "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas",
+      "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
+      "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento", "NOTA DE ENTRADA": "entrada" };
+    var filho = window.parent !== window;
+    var pilha = [];
+    function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase(); }
+    var atual = Object.keys(ARQ).filter(function(k) { return location.pathname.indexOf(ARQ[k]) >= 0; })[0];
+
+    function mostrar() {
+      pilha.forEach(function(p, i) { p.el.style.display = i === pilha.length - 1 ? "block" : "none"; });
+    }
+    function navegar(nome) {
+      var d = NOMES[norm(nome)];
+      if (!d) return;
+      if (d === "home") {
+        if (pilha.length) { pilha.pop().el.remove(); mostrar(); }
+        else window.location.href = "index.html#home";
+        return;
+      }
+      if (!ARQ[d]) { alert("ESTA TELA (" + norm(nome) + ") AINDA NÃO FOI CRIADA."); return; }
+      if (d === (pilha.length ? pilha[pilha.length - 1].id : atual)) return;
+      if (d === atual) { while (pilha.length) pilha.pop().el.remove(); return; }
+      var i = pilha.map(function(p) { return p.id; }).indexOf(d);
+      if (i >= 0) { pilha.push(pilha.splice(i, 1)[0]); mostrar(); return; }
+      var f = document.createElement("iframe");
+      f.src = ARQ[d];
+      f.title = d;
+      f.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:" + (100000 + pilha.length);
+      // A ordem das telas muda só por exibição, sem mover os iframes (mover recarregaria a tela).
+      document.body.appendChild(f);
+      pilha.push({ id: d, el: f });
+      pilha.forEach(function(p, n) { p.el.style.zIndex = 100000 + n; });
+      mostrar();
+    }
+
+    document.addEventListener("click", function(e) {
+      var b = e.target.closest && e.target.closest(".nav-item, .top-tab");
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var nome = b.getAttribute("title") || b.textContent;
+      if (filho) window.parent.postMessage({ dadeNav: nome }, "*");
+      else navegar(nome);
+    }, true);
+
+    if (!filho) window.addEventListener("message", function(e) {
+      if (e.data && typeof e.data.dadeNav === "string" && pilha.some(function(p) { return p.el.contentWindow === e.source; })) navegar(e.data.dadeNav);
+    });
+  })();
+</script>
+</body>
+</html>

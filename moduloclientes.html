@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DE AUTO PEÇAS ATACADO E VAREJO - CLIENTES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #062147;
+    --navy-soft: #1e3a5f;
+    --text-main: #0f294a;
+    --text-sec: #334155;
+    --muted: #64748b;
+    --page-bg: #f1f4f8;
+    --top-tabs-bg: #e9eff6;
+    --cream: #f4f1ea;
+    --white: #ffffff;
+    --surface: #f6f8fb;
+    --thead-bg: #eef2f6;
+    --blue: #2563eb;
+    --blue-soft: #3b6fd8;
+    --blue-tint: #f0f5fc;
+    --border: #d0d7e2;
+    --border-light: #e4e9f0;
+    --red: #b91c1c;
+    --green: #166534;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--page-bg);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    text-transform: uppercase;
+  }
+
+  input, select, button, textarea {
+    font-family: inherit;
+    text-transform: uppercase;
+  }
+
+  svg.ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ico-nav {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg.ico-lg {
+    width: 32px;
+    height: 32px;
+    stroke: #94a3b8;
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .app-topbar {
+    height: 34px;
+    background: var(--navy);
+    color: var(--white);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--navy-soft);
+    flex-shrink: 0;
+    z-index: 130;
+  }
+
+  .app-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 56px;
+    flex-shrink: 0;
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--navy-soft);
+    z-index: 120;
+    transition: width 0.2s ease;
+  }
+  .sidebar.open { width: 196px; }
+  .sidebar-top {
+    height: 44px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  .sidebar.open .sidebar-top {
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+  .sidebar-brand {
+    display: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sidebar.open .sidebar-brand { display: block; }
+  .sidebar-toggle {
+    width: 32px;
+    height: 30px;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sidebar-toggle:hover { background: rgba(255,255,255,0.16); }
+  .sidebar-toggle svg { transition: transform 0.2s ease; }
+  .sidebar.open .sidebar-toggle svg { transform: rotate(180deg); }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .sidebar-nav::-webkit-scrollbar { display: none; }
+  .nav-item {
+    width: 100%;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255,255,255,0.78);
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar.open .nav-item {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+  .nav-label { display: none; }
+  .sidebar.open .nav-label { display: inline; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+  .nav-item.active {
+    background: rgba(255,255,255,0.14);
+    color: var(--white);
+    border-left-color: var(--cream);
+    font-weight: 600;
+  }
+
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--page-bg);
+  }
+
+  .top-tabs-bar {
+    height: 44px;
+    background: var(--top-tabs-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    z-index: 115;
+  }
+  .top-tabs-bar::-webkit-scrollbar { display: none; }
+  .top-tab {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-sec);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(6, 33, 71, 0.04);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .top-tab:hover { border-color: #94a3b8; color: var(--navy); }
+  .top-tab.active {
+    border-color: var(--blue-soft);
+    background: var(--blue-tint);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .workspace-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .main-area {
+    flex: 1;
+    width: 100%;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-row h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--navy);
+  }
+
+  .btn-back-all {
+    background: var(--white);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-back-all.show { display: inline-flex; }
+  .btn-back-all:hover { background: var(--surface); border-color: var(--navy-soft); }
+
+  .count-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sec);
+  }
+
+  .search-box {
+    background: var(--white);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input-wrap .ico-search {
+    position: absolute;
+    left: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-input-wrap input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    color: var(--text-main);
+    background: var(--surface);
+  }
+  .search-input-wrap input:focus {
+    border-color: var(--blue-soft);
+    background: var(--white);
+  }
+
+  .btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-main);
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--surface); border-color: #94a3b8; }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 11px; }
+  .btn-primary { background: var(--blue-soft); border-color: var(--blue-soft); color: var(--white); }
+  .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
+  .btn-danger-text:hover { color: var(--red); border-color: #e2a8a8; background: #fdf6f6; }
+
+  .table-wrap {
+    flex: 1;
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--thead-bg);
+    color: var(--text-sec);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 10px 14px;
+    z-index: 5;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    background: var(--white);
+  }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr.selected { background: var(--blue-tint); }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-sec);
+    vertical-align: middle;
+  }
+  .td-cod { font-weight: 700; color: var(--navy); }
+  .td-desc { font-weight: 600; color: var(--text-main); }
+  .td-preco { font-weight: 700; color: var(--navy); }
+  .td-sub { font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  .thumb-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .thumb-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .footer-bar {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .footer-btns {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .sel-text {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sel-text strong { font-weight: 600; color: var(--navy); }
+
+  .overlay-workspace {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 100;
+    flex-direction: column;
+  }
+  .overlay-workspace.open { display: flex; }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 33, 71, 0.38);
+    z-index: 160;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+  }
+  .overlay.open { display: flex; }
+
+  .card-modal.fullscreen {
+    background: var(--page-bg);
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-modal.compact {
+    background: var(--white);
+    width: 94%;
+    max-width: 580px;
+    max-height: 88dvh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(6, 33, 71, 0.16);
+  }
+
+  .card-head {
+    background: var(--white);
+    color: var(--navy);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 { font-size: 14px; font-weight: 700; letter-spacing: 0.4px; }
+  .btn-head-close {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-head-close:hover { background: var(--thead-bg); border-color: #94a3b8; }
+
+  .card-body {
+    flex: 1;
+    padding: 18px 20px;
+    overflow-y: auto;
+    background: var(--page-bg);
+  }
+  .card-body.compact-body { background: var(--white); padding: 16px 18px; }
+
+  .full-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .top-prod-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .photo-card {
+    width: 180px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .photo-box {
+    width: 180px;
+    height: 180px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    padding: 12px;
+  }
+  .photo-box:hover { border-color: var(--navy-soft); }
+  .photo-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-box span { font-size: 11px; font-weight: 500; color: var(--muted); line-height: 1.3; }
+  .photo-actions { display: flex; gap: 6px; width: 100%; }
+  .btn-foto {
+    flex: 1;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn-foto:hover { background: var(--thead-bg); border-color: #94a3b8; }
+  .btn-foto-rm {
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-foto-rm:hover { color: var(--red); border-color: #e2a8a8; background: #fdf6f6; }
+
+  .info-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .info-cell {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+  .info-cell small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .info-cell strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+    margin-top: 3px;
+    word-break: break-word;
+  }
+  .info-cell.key { background: var(--thead-bg); border-color: var(--border); }
+  .info-cell.key strong { font-weight: 700; color: var(--navy); font-size: 14px; }
+  .info-cell.highlight { background: var(--cream); border-color: #dcd6ca; }
+  .info-cell.highlight strong { font-weight: 700; color: var(--navy); font-size: 14.5px; }
+
+  .vei-card-row {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    padding: 10px 13px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .vei-title { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .vei-sub { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  .form-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sec);
+    margin-bottom: 5px;
+  }
+  .doc-label-row {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-busca-cnpj {
+    background: var(--navy-soft);
+    color: var(--white);
+    border: none;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-busca-cnpj:hover { background: var(--blue-soft); }
+  .field input, .field select {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+    background: var(--surface);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--blue-soft);
+    background: var(--white);
+  }
+
+  .cnpj-status {
+    grid-column: 1 / -1;
+    background: var(--thead-bg);
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: none;
+  }
+  .cnpj-status.show { display: block; }
+  .cnpj-status.ok { background: #eef7f0; border-color: #b7dfc0; color: var(--green); }
+  .cnpj-status.erro { background: #fdf6f6; border-color: #e2a8a8; color: var(--red); }
+
+  .card-foot {
+    padding: 11px 20px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .foot-group {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 760px) {
+    .app-shell { flex-direction: column; }
+    .sidebar, .sidebar.open {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--navy-soft);
+    }
+    .sidebar-top { height: 36px; padding: 0 12px; justify-content: space-between; }
+    .sidebar-brand { display: block; }
+    .sidebar-toggle svg { transform: rotate(90deg); }
+    .sidebar.open .sidebar-toggle svg { transform: rotate(-90deg); }
+    .sidebar-nav {
+      flex-direction: row;
+      padding: 6px 10px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .nav-item, .sidebar.open .nav-item {
+      width: auto;
+      height: 32px;
+      padding: 0 10px;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-item.active { border-left-color: transparent; border-bottom-color: var(--cream); }
+    .sidebar.open .nav-label { display: inline; }
+    .top-tabs-bar { height: 42px; padding: 0 12px; }
+    .main-area { padding: 10px 12px; }
+    thead { display: none; }
+    tbody tr {
+      display: block;
+      padding: 10px 12px;
+      border-bottom: 4px solid var(--page-bg);
+    }
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+    td::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .card-body { padding: 12px; }
+    .top-prod-layout { flex-direction: column; align-items: center; }
+    .photo-card { width: 160px; }
+    .photo-box { width: 160px; height: 160px; }
+    .info-grid, .form-grid { width: 100%; }
+    .footer-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .footer-btns {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sel-text { width: 100%; }
+    .card-foot { padding: 10px 12px; }
+    .foot-group {
+      width: 100%;
+      display: flex;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn { padding: 0 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="app-topbar">
+    <span>DE AUTO PEÇAS ATACADO E VAREJO</span>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">MENU</div>
+        <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="ABRIR / RECOLHER MENU">
+          <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" title="INÍCIO" onclick="consultaRapida('INÍCIO')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="nav-label">INÍCIO</span>
+        </button>
+        <button type="button" class="nav-item" title="PRODUTOS" onclick="consultaRapida('PRODUTOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="nav-label">PRODUTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="ORÇAMENTOS" onclick="consultaRapida('ORÇAMENTOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="nav-label">ORÇAMENTOS</span>
+        </button>
+        <button type="button" class="nav-item" title="PEDIDOS" onclick="consultaRapida('PEDIDOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="nav-label">PEDIDOS</span>
+        </button>
+        <button type="button" class="nav-item active" title="CLIENTES" onclick="fecharConsulta()">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">CLIENTES</span>
+        </button>
+        <button type="button" class="nav-item" title="NOTA DE ENTRADA" onclick="consultaRapida('NOTA DE ENTRADA')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+          <span class="nav-label">NOTA DE ENTRADA</span>
+        </button>
+        <button type="button" class="nav-item" title="RELATÓRIOS" onclick="consultaRapida('RELATÓRIOS')">
+          <svg class="ico-nav" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">RELATÓRIOS</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <div class="top-tabs-bar">
+        <button type="button" class="top-tab" onclick="consultaRapida('INÍCIO')">INÍCIO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('PEDIDO DE VENDA')">PEDIDO DE VENDA</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('PRODUTOS')">PRODUTOS</button>
+        <button type="button" class="top-tab active" onclick="fecharConsulta()">CLIENTES</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('RELATÓRIOS')">RELATÓRIOS</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('ORÇAMENTO')">ORÇAMENTO</button>
+        <button type="button" class="top-tab" onclick="consultaRapida('NOTA DE ENTRADA')">NOTA DE ENTRADA</button>
+      </div>
+
+      <div class="workspace-body">
+        <main class="main-area">
+          <div class="header-row">
+            <div class="header-left">
+              <h1>LISTAGEM DE CLIENTES</h1>
+              <button type="button" class="btn-back-all" id="btn-todos" onclick="verTodos()">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                VER TODOS
+              </button>
+            </div>
+            <span class="count-box" id="lbl-total">0 CLIENTES</span>
+          </div>
+
+          <div class="search-box">
+            <div class="search-input-wrap">
+              <svg class="ico ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                type="text"
+                id="busca"
+                placeholder="PESQUISAR POR CÓDIGO, NOME, CPF/CNPJ, TELEFONE, CIDADE OU PLACA"
+                oninput="aoPesquisar()"
+                autofocus
+              >
+            </div>
+            <button type="button" class="btn" onclick="limparBusca()">LIMPAR</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>CÓD.</th>
+                  <th>CLIENTE</th>
+                  <th>CPF / CNPJ</th>
+                  <th>TELEFONE / WHATS</th>
+                  <th>TABELA / LIMITE</th>
+                </tr>
+              </thead>
+              <tbody id="lista-tbody"></tbody>
+            </table>
+          </div>
+        </main>
+
+        <footer class="footer-bar">
+          <div class="footer-btns">
+            <button type="button" class="btn btn-primary" onclick="abrirCadastroCompleto()">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              ADICIONAR
+            </button>
+            <button type="button" class="btn" onclick="editarSelecionado()">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              EDITAR
+            </button>
+            <button type="button" class="btn btn-danger-text" onclick="excluirSelecionado()">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              EXCLUIR
+            </button>
+          </div>
+          <div class="sel-text" id="txt-sel">CLIQUE EM UM CLIENTE DA LISTA PARA VISUALIZAR</div>
+        </footer>
+
+        <div class="overlay-workspace" id="modal-cli">
+          <div class="card-modal fullscreen">
+            <div class="card-head">
+              <h2 id="modal-titulo">CLIENTE</h2>
+              <button type="button" class="btn-head-close" onclick="voltarListagemTotal()">
+                <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                FECHAR
+              </button>
+            </div>
+
+            <div class="card-body" id="tela-ver">
+              <div class="full-container">
+                <div class="section-card">
+                  <div class="section-title">DADOS DO CLIENTE</div>
+                  <div class="top-prod-layout">
+                    <div class="photo-card">
+                      <div class="photo-box" id="v-photo-box" onclick="document.getElementById('input-foto-rapida').click()" title="CLIQUE PARA ADICIONAR OU ALTERAR A FOTO">
+                        <svg class="ico-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>SEM FOTO</span>
+                      </div>
+                      <div class="photo-actions">
+                        <button type="button" class="btn-foto" onclick="document.getElementById('input-foto-rapida').click()">ALTERAR FOTO</button>
+                        <button type="button" class="btn-foto-rm" id="btn-rm-foto-ver" style="display:none;" onclick="removerFotoDireto()" title="REMOVER FOTO">
+                          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                      <input type="file" id="input-foto-rapida" accept="image/*" style="display:none;" onchange="carregarFotoRapida(event)">
+                    </div>
+
+                    <div class="info-grid">
+                      <div class="info-cell key"><small>CÓDIGO</small><strong id="v-cod">—</strong></div>
+                      <div class="info-cell"><small>TIPO PESSOA</small><strong id="v-tipo">—</strong></div>
+                      <div class="info-cell"><small>CPF / CNPJ</small><strong id="v-doc">—</strong></div>
+                      <div class="info-cell"><small>RG / INSC. ESTADUAL</small><strong id="v-rg">—</strong></div>
+                      <div class="info-cell key" style="grid-column:1/-1;"><small>NOME / RAZÃO SOCIAL</small><strong id="v-nome">—</strong></div>
+                      <div class="info-cell"><small>APELIDO / NOME FANTASIA</small><strong id="v-fantasia">—</strong></div>
+                      <div class="info-cell highlight"><small>TELEFONE / WHATSAPP</small><strong id="v-tel">—</strong></div>
+                      <div class="info-cell"><small>E-MAIL</small><strong id="v-email">—</strong></div>
+                      <div class="info-cell"><small>TABELA DE PREÇO</small><strong id="v-tabela">—</strong></div>
+                      <div class="info-cell"><small>LIMITE DE CRÉDITO</small><strong id="v-limite">—</strong></div>
+                      <div class="info-cell"><small>SITUAÇÃO</small><strong id="v-situacao">—</strong></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <div class="section-title">ENDEREÇO</div>
+                  <div class="info-grid">
+                    <div class="info-cell"><small>CEP</small><strong id="v-cep">—</strong></div>
+                    <div class="info-cell" style="grid-column:span 2;"><small>LOGRADOURO (RUA / AV.)</small><strong id="v-end">—</strong></div>
+                    <div class="info-cell"><small>NÚMERO</small><strong id="v-num">—</strong></div>
+                    <div class="info-cell"><small>BAIRRO</small><strong id="v-bairro">—</strong></div>
+                    <div class="info-cell"><small>CIDADE</small><strong id="v-cidade">—</strong></div>
+                    <div class="info-cell"><small>UF</small><strong id="v-uf">—</strong></div>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <div class="section-title">OBSERVAÇÕES</div>
+                  <div class="info-grid">
+                    <div class="info-cell" style="grid-column:1/-1;"><small>ANOTAÇÕES DO CLIENTE</small><strong id="v-obs">—</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body" id="tela-form" style="display:none;">
+              <input type="hidden" id="f-idx" value="-1">
+
+              <div class="full-container">
+                <div class="section-card">
+                  <div class="section-title">CADASTRO DO CLIENTE</div>
+                  <div class="top-prod-layout">
+                    <div class="photo-card">
+                      <div class="photo-box" id="f-photo-box" onclick="document.getElementById('input-foto-form').click()" title="CLIQUE PARA SELECIONAR UMA FOTO">
+                        <svg class="ico-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>SEM FOTO</span>
+                      </div>
+                      <div class="photo-actions">
+                        <button type="button" class="btn-foto" onclick="document.getElementById('input-foto-form').click()">ESCOLHER FOTO</button>
+                        <button type="button" class="btn-foto-rm" id="btn-rm-foto-form" style="display:none;" onclick="limparFotoForm()" title="REMOVER FOTO">
+                          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                      <input type="file" id="input-foto-form" accept="image/*" style="display:none;" onchange="carregarFotoForm(event)">
+                    </div>
+
+                    <div class="form-grid">
+                      <div class="field">
+                        <label>CÓDIGO</label>
+                        <input type="text" id="f-cod" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>TIPO PESSOA</label>
+                        <select id="f-tipo">
+                          <option value=""></option>
+                          <option value="FÍSICA">FÍSICA</option>
+                          <option value="JURÍDICA">JURÍDICA</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="doc-label-row">
+                          <span>CPF / CNPJ</span>
+                          <button type="button" class="btn-busca-cnpj" onclick="buscarCNPJManual()">
+                            <svg class="ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            BUSCAR CNPJ
+                          </button>
+                        </label>
+                        <input type="text" id="f-doc" autocomplete="off" oninput="aoDigitarDocumento()">
+                      </div>
+                      <div class="field">
+                        <label>RG / INSC. ESTADUAL</label>
+                        <input type="text" id="f-rg" autocomplete="off">
+                      </div>
+                      <div class="cnpj-status" id="cnpj-status"></div>
+
+                      <div class="field" style="grid-column:1/-1;">
+                        <label>NOME / RAZÃO SOCIAL</label>
+                        <input type="text" id="f-nome" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>APELIDO / NOME FANTASIA</label>
+                        <input type="text" id="f-fantasia" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>TELEFONE / WHATSAPP</label>
+                        <input type="text" inputmode="tel" id="f-tel" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>E-MAIL</label>
+                        <input type="text" inputmode="email" id="f-email" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>TABELA DE PREÇO</label>
+                        <select id="f-tabela">
+                          <option value=""></option>
+                          <option value="VAREJO">VAREJO</option>
+                          <option value="ATACADO">ATACADO</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label>LIMITE DE CRÉDITO (R$)</label>
+                        <input type="text" inputmode="decimal" id="f-limite" autocomplete="off">
+                      </div>
+                      <div class="field">
+                        <label>SITUAÇÃO</label>
+                        <select id="f-situacao">
+                          <option value=""></option>
+                          <option value="ATIVO">ATIVO</option>
+                          <option value="BLOQUEADO">BLOQUEADO</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <div class="section-title">ENDEREÇO</div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>CEP</label>
+                      <input type="text" inputmode="numeric" id="f-cep" autocomplete="off">
+                    </div>
+                    <div class="field" style="grid-column:span 2;">
+                      <label>LOGRADOURO (RUA / AV.)</label>
+                      <input type="text" id="f-end" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>NÚMERO</label>
+                      <input type="text" id="f-num" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>BAIRRO</label>
+                      <input type="text" id="f-bairro" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>CIDADE</label>
+                      <input type="text" id="f-cidade" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>UF</label>
+                      <input type="text" maxlength="2" id="f-uf" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <div class="section-title">VEÍCULO / OBSERVAÇÕES</div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>VEÍCULO / MODELO</label>
+                      <input type="text" id="f-vei-modelo" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label>PLACA</label>
+                      <input type="text" id="f-vei-placa" autocomplete="off">
+                    </div>
+                    <div class="field" style="grid-column:1/-1;">
+                      <label>OBSERVAÇÕES</label>
+                      <input type="text" id="f-obs" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-foot" id="foot-ver">
+              <div class="foot-group">
+                <button type="button" class="btn" onclick="voltarListagemTotal()">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  LISTAGEM
+                </button>
+                <button type="button" class="btn" id="btn-vei-footer" onclick="abrirPainelVeiculos()">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+                  <span id="btn-vei-label">VEÍCULOS</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="abrirCadastroCompleto()">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  ADICIONAR
+                </button>
+                <button type="button" class="btn" onclick="editarSelecionado()">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  EDITAR
+                </button>
+                <button type="button" class="btn btn-danger-text" onclick="excluirSelecionado()">
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  EXCLUIR
+                </button>
+              </div>
+            </div>
+
+            <div class="card-foot" id="foot-form" style="display:none;">
+              <div class="foot-group">
+                <button type="button" class="btn btn-primary" onclick="salvarForm()">
+                  <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  SALVAR CLIENTE
+                </button>
+                <button type="button" class="btn" onclick="cancelarForm()">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  CANCELAR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-veiculos" onclick="if(event.target===this) fecharPainelVeiculos()">
+    <div class="card-modal compact">
+      <div class="card-head">
+        <h2 id="vei-modal-titulo">VEÍCULOS DO CLIENTE</h2>
+        <button type="button" class="btn-head-close" onclick="fecharPainelVeiculos()">FECHAR</button>
+      </div>
+      <div class="card-body compact-body" id="vei-modal-corpo"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-rapido" onclick="if(event.target===this) fecharConsulta()">
+    <div class="card-modal compact">
+      <div class="card-head">
+        <h2 id="rapido-titulo">CONSULTA RÁPIDA</h2>
+        <button type="button" class="btn-head-close" onclick="fecharConsulta()">VOLTAR</button>
+      </div>
+      <div class="card-body compact-body" id="rapido-corpo"></div>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = "https://mrbjwjpbbcnmlfcpzzyj.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_l7zaSZjUVdsryraEUTD_tg_djwjE57Y";
+  const _supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const SVG_USER_SM = '<svg class="ico" viewBox="0 0 24 24" style="color:#94a3b8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  const SVG_USER_LG = '<svg class="ico-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+  const CLIENTES_TESTE = [
+    {
+      codigo: "COD 1",
+      tipo: "JURÍDICA",
+      documento: "12.345.678/0001-90",
+      rg: "110.220.330.440",
+      nome: "AUTO MECÂNICA SÃO JOSÉ LTDA",
+      fantasia: "MECÂNICA SÃO JOSÉ",
+      telefone: "(11) 99812-3400",
+      email: "COMPRAS@SAOJOSEAUTO.COM.BR",
+      tabela: "ATACADO",
+      limite: 5000.00,
+      situacao: "ATIVO",
+      cep: "01310-100",
+      endereco: "AV. BRASIL",
+      numero: "1450",
+      bairro: "CENTRO",
+      cidade: "SÃO PAULO",
+      uf: "SP",
+      veiculos: [
+        { modelo: "ONIX 1.4 LTZ 2018", placa: "FGH-4512" },
+        { modelo: "SAVEIRO ROBUST 1.6 2020", placa: "KLM-9081" }
+      ],
+      obs: "OFICINA PARCEIRA - COMPRA SEMANAL COM FATURAMENTO 28 DIAS",
+      foto: ""
+    },
+    {
+      codigo: "COD 2",
+      tipo: "FÍSICA",
+      documento: "321.654.987-00",
+      rg: "44.555.666-7",
+      nome: "CARLOS EDUARDO FERREIRA",
+      fantasia: "CARLINHOS",
+      telefone: "(11) 98744-1122",
+      email: "CARLOS.FERREIRA@EMAIL.COM",
+      tabela: "VAREJO",
+      limite: 1200.00,
+      situacao: "ATIVO",
+      cep: "04002-010",
+      endereco: "RUA DAS OFICINAS",
+      numero: "310",
+      bairro: "VILA NOVA",
+      cidade: "SÃO PAULO",
+      uf: "SP",
+      veiculos: [
+        { modelo: "GOL G6 1.0 2015", placa: "ABC-1D23" }
+      ],
+      obs: "PREFERE ATENDIMENTO VIA WHATSAPP",
+      foto: ""
+    },
+    {
+      codigo: "COD 3",
+      tipo: "JURÍDICA",
+      documento: "98.765.432/0001-11",
+      rg: "ISENTO",
+      nome: "TRANSPORTADORA RÁPIDA PAULISTA ME",
+      fantasia: "RÁPIDA PAULISTA",
+      telefone: "(11) 97655-8899",
+      email: "FROTA@RAPIDAPAULISTA.COM.BR",
+      tabela: "ATACADO",
+      limite: 8500.00,
+      situacao: "ATIVO",
+      cep: "07090-000",
+      endereco: "ROD. PRESIDENTE DUTRA KM 215",
+      numero: "500",
+      bairro: "INDUSTRIAL",
+      cidade: "GUARULHOS",
+      uf: "SP",
+      veiculos: [
+        { modelo: "STRADA FREEDOM 1.3 2022", placa: "BRA-2E19" },
+        { modelo: "FIORINO 1.4 EVO 2021", placa: "DTP-7730" }
+      ],
+      obs: "FROTA COM 12 UTILITÁRIOS",
+      foto: ""
+    },
+    {
+      codigo: "COD 4",
+      tipo: "FÍSICA",
+      documento: "456.789.123-45",
+      rg: "33.112.998-2",
+      nome: "MARCOS ANTÔNIO OLIVEIRA",
+      fantasia: "",
+      telefone: "(11) 99123-7744",
+      email: "",
+      tabela: "VAREJO",
+      limite: 0,
+      situacao: "ATIVO",
+      cep: "",
+      endereco: "RUA SÃO PEDRO",
+      numero: "88",
+      bairro: "JARDIM AMÉRICA",
+      cidade: "OSASCO",
+      uf: "SP",
+      veiculos: [],
+      obs: "VENDA SOMENTE À VISTA / PIX",
+      foto: ""
+    }
+  ];
+
+  let clientes = [];
+  try {
+    clientes = JSON.parse(localStorage.getItem("dade_clientes_v1")) || CLIENTES_TESTE;
+  } catch (e) {
+    clientes = CLIENTES_TESTE;
+  }
+
+  async function carregarDoSupabase() {
+    if (!_supabase) return;
+    try {
+      const { data, error } = await _supabase.from('clientes').select('*').order('id', { ascending: false });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        clientes = data.map(d => ({
+          codigo: d.codigo,
+          tipo: d.tipo || "FÍSICA",
+          documento: d.documento || "",
+          rg: d.rg || "",
+          nome: d.nome || "",
+          fantasia: d.fantasia || "",
+          telefone: d.telefone || "",
+          email: d.email || "",
+          tabela: d.tabela || "VAREJO",
+          limite: Number(d.limite) || 0,
+          situacao: d.situacao || "ATIVO",
+          cep: d.cep || "",
+          endereco: d.endereco || "",
+          numero: d.numero || "",
+          bairro: d.bairro || "",
+          cidade: d.cidade || "",
+          uf: d.uf || "",
+          veiculos: Array.isArray(d.veiculos) ? d.veiculos : [],
+          obs: d.obs || "",
+          foto: d.foto || ""
+        }));
+        salvarLocal(false);
+        renderLista();
+      }
+    } catch (err) {
+      console.warn("Uso local ativo:", err);
+    }
+  }
+
+  let idxAtual = -1;
+  let fotoTempForm = "";
+  let ultimoCnpjConsultado = "";
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+  }
+
+  function salvarLocal(gravarSupabase = true) {
+    try {
+      localStorage.setItem("dade_clientes_v1", JSON.stringify(clientes));
+    } catch (e) {
+      console.warn("Armazenamento local cheio.");
+    }
+  }
+
+  async function sincronizarClienteSupabase(cli) {
+    if (!_supabase) return;
+    try {
+      const payload = {
+        codigo: cli.codigo,
+        tipo: cli.tipo,
+        documento: cli.documento,
+        rg: cli.rg,
+        nome: cli.nome,
+        fantasia: cli.fantasia,
+        telefone: cli.telefone,
+        email: cli.email,
+        tabela: cli.tabela,
+        limite: cli.limite,
+        situacao: cli.situacao,
+        cep: cli.cep,
+        endereco: cli.endereco,
+        numero: cli.numero,
+        bairro: cli.bairro,
+        cidade: cli.cidade,
+        uf: cli.uf,
+        veiculos: cli.veiculos,
+        obs: cli.obs,
+        foto: cli.foto
+      };
+      await _supabase.from('clientes').upsert(payload, { onConflict: 'codigo' });
+    } catch (err) {
+      console.error("Erro ao sincronizar com Supabase:", err);
+    }
+  }
+
+  async function excluirClienteSupabase(codigo) {
+    if (!_supabase) return;
+    try {
+      await _supabase.from('clientes').delete().eq('codigo', codigo);
+    } catch (err) {
+      console.error("Erro ao excluir do Supabase:", err);
+    }
+  }
+
+  function processarImagem(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxSide = 480;
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxSide) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else if (h >= w && h > maxSide) {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderQuadroFoto(boxId, btnRmId, fotoData) {
+    const box = document.getElementById(boxId);
+    const btnRm = document.getElementById(btnRmId);
+    if (fotoData) {
+      box.innerHTML = `<img src="${fotoData}" alt="FOTO DO CLIENTE">`;
+      if (btnRm) btnRm.style.display = "inline-flex";
+    } else {
+      box.innerHTML = `${SVG_USER_LG}<span>SEM FOTO</span>`;
+      if (btnRm) btnRm.style.display = "none";
+    }
+  }
+
+  function carregarFotoRapida(e) {
+    const file = e.target.files[0];
+    if (!file || idxAtual < 0 || !clientes[idxAtual]) return;
+    processarImagem(file, (dataUrl) => {
+      clientes[idxAtual].foto = dataUrl;
+      salvarLocal();
+      sincronizarClienteSupabase(clientes[idxAtual]);
+      renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", dataUrl);
+      renderLista();
+      e.target.value = "";
+    });
+  }
+
+  function removerFotoDireto() {
+    if (idxAtual < 0 || !clientes[idxAtual]) return;
+    clientes[idxAtual].foto = "";
+    salvarLocal();
+    sincronizarClienteSupabase(clientes[idxAtual]);
+    renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", "");
+    renderLista();
+  }
+
+  function carregarFotoForm(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    processarImagem(file, (dataUrl) => {
+      fotoTempForm = dataUrl;
+      renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
+      e.target.value = "";
+    });
+  }
+
+  function limparFotoForm() {
+    fotoTempForm = "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", "");
+  }
+
+  function norm(s) {
+    return (s || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function fmtMoeda(v) {
+    return Number(v || 0).toFixed(2).replace(".", ",");
+  }
+
+  function parseValor(v) {
+    if (typeof v === "number") return isNaN(v) ? 0 : v;
+    if (!v) return 0;
+    const n = parseFloat(
+      v.toString()
+        .replace(/R\$/gi, "")
+        .replace(/\s/g, "")
+        .replace(/\./g, (m, o, str) => str.includes(",") ? "" : ".")
+        .replace(",", ".")
+    );
+    return isNaN(n) ? 0 : n;
+  }
+
+  function proximoNumeroCod() {
+    let num = clientes.length + 1;
+    while (clientes.some(c => norm(c.codigo) === norm(`COD ${num}`))) {
+      num++;
+    }
+    return num;
+  }
+
+  function validarCNPJ(cnpj) {
+    cnpj = cnpj.replace(/\D/g, "");
+    if (cnpj.length !== 14 || /^(\d)\1+$/.test(cnpj)) return false;
+
+    let tamanho = cnpj.length - 2;
+    let numeros = cnpj.substring(0, tamanho);
+    let digitos = cnpj.substring(tamanho);
+    let soma = 0;
+    let pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+      soma += numeros.charAt(tamanho - i) * pos--;
+      if (pos < 2) pos = 9;
+    }
+    let resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+    if (resultado !== parseInt(digitos.charAt(0), 10)) return false;
+
+    tamanho = tamanho + 1;
+    numeros = cnpj.substring(0, tamanho);
+    soma = 0;
+    pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+      soma += numeros.charAt(tamanho - i) * pos--;
+      if (pos < 2) pos = 9;
+    }
+    resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+    return resultado === parseInt(digitos.charAt(1), 10);
+  }
+
+  function formatarCNPJ(cnpj) {
+    const d = cnpj.replace(/\D/g, "");
+    if (d.length !== 14) return cnpj;
+    return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+  }
+
+  function formatarTelefone(tel) {
+    const d = (tel || "").replace(/\D/g, "");
+    if (d.length === 11) return d.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+    if (d.length === 10) return d.replace(/^(\d{2})(\d{4})(\d{4})$/, "($1) $2-$3");
+    return (tel || "").toUpperCase();
+  }
+
+  function formatarCEP(cep) {
+    const d = (cep || "").replace(/\D/g, "");
+    if (d.length === 8) return d.replace(/^(\d{5})(\d{3})$/, "$1-$2");
+    return (cep || "").toUpperCase();
+  }
+
+  function setStatusCnpj(tipo, texto) {
+    const el = document.getElementById("cnpj-status");
+    el.className = "cnpj-status";
+    if (!texto) {
+      el.textContent = "";
+      return;
+    }
+    el.classList.add("show");
+    if (tipo) el.classList.add(tipo);
+    el.textContent = texto;
+  }
+
+  function aoDigitarDocumento() {
+    const raw = document.getElementById("f-doc").value;
+    const digits = raw.replace(/\D/g, "");
+
+    if (digits.length === 11 && !document.getElementById("f-tipo").value) {
+      document.getElementById("f-tipo").value = "FÍSICA";
+      setStatusCnpj("", "");
+      return;
+    }
+
+    if (digits.length < 14) {
+      ultimoCnpjConsultado = "";
+      setStatusCnpj("", "");
+      return;
+    }
+
+    if (digits.length === 14 && digits !== ultimoCnpjConsultado) {
+      consultarCNPJ(digits);
+    }
+  }
+
+  function buscarCNPJManual() {
+    const digits = document.getElementById("f-doc").value.replace(/\D/g, "");
+    if (digits.length !== 14) {
+      setStatusCnpj("erro", "INFORME OS 14 NÚMEROS DO CNPJ PARA BUSCAR.");
+      return;
+    }
+    consultarCNPJ(digits);
+  }
+
+  async function consultarCNPJ(cnpjLimpo) {
+    if (!validarCNPJ(cnpjLimpo)) {
+      setStatusCnpj("erro", "CNPJ INVÁLIDO. VERIFIQUE OS DÍGITOS INFORMADOS.");
+      return;
+    }
+
+    ultimoCnpjConsultado = cnpjLimpo;
+    document.getElementById("f-tipo").value = "JURÍDICA";
+    document.getElementById("f-doc").value = formatarCNPJ(cnpjLimpo);
+    setStatusCnpj("", "CONSULTANDO DADOS DO CNPJ NA RECEITA...");
+
+    const preencherDados = (dados, fonte) => {
+      document.getElementById("f-tipo").value = "JURÍDICA";
+      if (dados.nome) document.getElementById("f-nome").value = dados.nome.toUpperCase();
+      if (dados.fantasia) document.getElementById("f-fantasia").value = dados.fantasia.toUpperCase();
+      if (dados.telefone) document.getElementById("f-tel").value = formatarTelefone(dados.telefone);
+      if (dados.email) document.getElementById("f-email").value = dados.email.toUpperCase();
+      if (dados.cep) document.getElementById("f-cep").value = formatarCEP(dados.cep);
+      if (dados.logradouro) document.getElementById("f-end").value = dados.logradouro.toUpperCase();
+      if (dados.numero) document.getElementById("f-num").value = dados.numero.toUpperCase();
+      if (dados.bairro) document.getElementById("f-bairro").value = dados.bairro.toUpperCase();
+      if (dados.cidade) document.getElementById("f-cidade").value = dados.cidade.toUpperCase();
+      if (dados.uf) document.getElementById("f-uf").value = dados.uf.toUpperCase();
+
+      const sit = (dados.situacao || "").toUpperCase();
+      document.getElementById("f-situacao").value = sit.includes("ATIVA") ? "ATIVO" : (sit ? "BLOQUEADO" : "ATIVO");
+
+      const infoSit = sit ? ` (SITUAÇÃO RECEITA: ${sit})` : "";
+      setStatusCnpj("ok", `DADOS DO CNPJ CARREGADOS VIA ${fonte}${infoSit}.`);
+    };
+
+    try {
+      const resp1 = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
+      if (resp1.ok) {
+        const d = await resp1.json();
+        preencherDados({
+          nome: d.razao_social || "",
+          fantasia: d.nome_fantasia || "",
+          telefone: d.ddd_telefone_1 || d.ddd_telefone_2 || "",
+          email: d.email || "",
+          cep: d.cep || "",
+          logradouro: [d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(" "),
+          numero: d.numero || "",
+          bairro: d.bairro || "",
+          cidade: d.municipio || "",
+          uf: d.uf || "",
+          situacao: d.descricao_situacao_cadastral || ""
+        }, "BRASILAPI");
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      const resp2 = await fetch(`https://publica.cnpj.ws/cnpj/${cnpjLimpo}`);
+      if (resp2.ok) {
+        const d = await resp2.json();
+        const est = d.estabelecimento || {};
+        preencherDados({
+          nome: d.razao_social || "",
+          fantasia: est.nome_fantasia || "",
+          telefone: [est.ddd1, est.telefone1].filter(Boolean).join(""),
+          email: est.email || "",
+          cep: est.cep || "",
+          logradouro: [est.tipo_logradouro, est.logradouro].filter(Boolean).join(" "),
+          numero: est.numero || "",
+          bairro: est.bairro || "",
+          cidade: est.cidade ? est.cidade.nome : "",
+          uf: est.estado ? est.estado.sigla : "",
+          situacao: est.situacao_cadastral || ""
+        }, "CNPJ.WS");
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      const resp3 = await fetch(`https://minhareceita.org/${cnpjLimpo}`);
+      if (resp3.ok) {
+        const d = await resp3.json();
+        preencherDados({
+          nome: d.razao_social || "",
+          fantasia: d.nome_fantasia || "",
+          telefone: d.ddd_telefone_1 || "",
+          email: d.email || "",
+          cep: d.cep || "",
+          logradouro: [d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(" "),
+          numero: d.numero || "",
+          bairro: d.bairro || "",
+          cidade: d.municipio || "",
+          uf: d.uf || "",
+          situacao: d.descricao_situacao_cadastral || ""
+        }, "MINHA RECEITA");
+        return;
+      }
+    } catch (e) {}
+
+    setStatusCnpj("erro", "NÃO FOI POSSÍVEL CONSULTAR O CNPJ NAS 3 FONTES. VERIFIQUE SUA INTERNET OU PREENCHA MANUALMENTE.");
+  }
+
+  function aoPesquisar() {
+    const temBusca = Boolean(document.getElementById("busca").value.trim());
+    document.getElementById("btn-todos").classList.toggle("show", temBusca);
+    renderLista();
+  }
+
+  function limparBusca() {
+    document.getElementById("btn-todos").classList.remove("show");
+    const inp = document.getElementById("busca");
+    inp.value = "";
+    inp.focus();
+    renderLista();
+  }
+
+  function verTodos() {
+    document.getElementById("btn-todos").classList.remove("show");
+    document.getElementById("busca").value = "";
+    renderLista();
+  }
+
+  function voltarListagemTotal() {
+    fecharPainelVeiculos();
+    fecharModal();
+    verTodos();
+  }
+
+  function obterListaFiltrada() {
+    const buscaRaw = document.getElementById("busca").value;
+    const buscaNorm = norm(buscaRaw).trim();
+    const termos = buscaNorm.split(/\s+/).filter(Boolean);
+
+    if (!termos.length) {
+      return clientes.map((c, i) => ({ ...c, _i: i }));
+    }
+
+    return clientes
+      .map((c, i) => {
+        const veisTxt = (c.veiculos || []).map(v => `${v.modelo} ${v.placa}`).join(" ");
+        const cod = norm(c.codigo);
+        const tudo = norm(`${c.codigo} ${c.nome} ${c.fantasia} ${c.documento} ${c.telefone} ${c.cidade} ${c.bairro} ${veisTxt}`);
+        if (!termos.every(t => tudo.includes(t))) return null;
+
+        let rank = 3;
+        if (cod === buscaNorm) rank = 1;
+        else if (norm(c.nome).includes(buscaNorm) || norm(c.documento).includes(buscaNorm)) rank = 2;
+
+        return { ...c, _i: i, _rank: rank };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (a._rank !== b._rank ? a._rank - b._rank : a._i - b._i));
+  }
+
+  function renderLista() {
+    const filtrados = obterListaFiltrada();
+    document.getElementById("lbl-total").textContent = `${filtrados.length} DE ${clientes.length} CLIENTES`;
+    const tbody = document.getElementById("lista-tbody");
+
+    if (!filtrados.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:28px; color:#64748b; font-weight:500;">NENHUM CLIENTE ENCONTRADO.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtrados.map(c => {
+      const sel = c._i === idxAtual ? "selected" : "";
+      const thumb = c.foto
+        ? `<img src="${c.foto}" class="thumb-mini" alt="">`
+        : `<div class="thumb-placeholder" title="SEM FOTO">${SVG_USER_SM}</div>`;
+      const localSub = [c.cidade, c.uf].filter(Boolean).join(" / ") || "SEM CIDADE";
+      const limite = Number(c.limite) || 0;
+
+      return `
+        <tr class="${sel}" onclick="abrirCliente(${c._i})">
+          <td data-label="CÓD." class="td-cod">${(c.codigo || "").toUpperCase()}</td>
+          <td data-label="CLIENTE">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${thumb}
+              <div>
+                <div class="td-desc">${(c.nome || "").toUpperCase()}</div>
+                <div class="td-sub">${c.fantasia ? `${c.fantasia.toUpperCase()} • ` : ""}${localSub.toUpperCase()}</div>
+              </div>
+            </div>
+          </td>
+          <td data-label="CPF / CNPJ">${(c.documento || "NÃO INFORMADO").toUpperCase()}</td>
+          <td data-label="TELEFONE">${(c.telefone || "NÃO INFORMADO").toUpperCase()}</td>
+          <td data-label="TABELA / LIMITE">
+            <div class="td-preco">${(c.tabela || "VAREJO").toUpperCase()}</div>
+            <div class="td-sub">LIMITE: R$ ${fmtMoeda(limite)}</div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function abrirCliente(i) {
+    const c = clientes[i];
+    if (!c) return;
+    idxAtual = i;
+    document.getElementById("txt-sel").innerHTML = `SELECIONADO: <strong>${(c.codigo || "").toUpperCase()}</strong> — ${(c.nome || "").toUpperCase()}`;
+    document.getElementById("modal-titulo").textContent = `CLIENTE: ${(c.codigo || "").toUpperCase()}`;
+
+    renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", c.foto || "");
+
+    document.getElementById("v-cod").textContent = (c.codigo || "—").toUpperCase();
+    document.getElementById("v-tipo").textContent = (c.tipo || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-doc").textContent = (c.documento || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-rg").textContent = (c.rg || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-nome").textContent = (c.nome || "—").toUpperCase();
+    document.getElementById("v-fantasia").textContent = (c.fantasia || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-tel").textContent = (c.telefone || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-email").textContent = (c.email || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-tabela").textContent = (c.tabela || "VAREJO").toUpperCase();
+    document.getElementById("v-limite").textContent = `R$ ${fmtMoeda(c.limite)}`;
+    document.getElementById("v-situacao").textContent = (c.situacao || "ATIVO").toUpperCase();
+
+    document.getElementById("v-cep").textContent = (c.cep || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-end").textContent = (c.endereco || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-num").textContent = (c.numero || "S/N").toUpperCase();
+    document.getElementById("v-bairro").textContent = (c.bairro || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-cidade").textContent = (c.cidade || "NÃO INFORMADO").toUpperCase();
+    document.getElementById("v-uf").textContent = (c.uf || "—").toUpperCase();
+    document.getElementById("v-obs").textContent = (c.obs || "NENHUMA OBSERVAÇÃO").toUpperCase();
+
+    const qtdVei = (c.veiculos || []).length;
+    document.getElementById("btn-vei-label").textContent = qtdVei ? `VEÍCULOS (${qtdVei})` : "VEÍCULOS";
+
+    document.getElementById("tela-ver").style.display = "block";
+    document.getElementById("tela-form").style.display = "none";
+    document.getElementById("foot-ver").style.display = "flex";
+    document.getElementById("foot-form").style.display = "none";
+
+    renderLista();
+    document.getElementById("modal-cli").classList.add("open");
+  }
+
+  function abrirPainelVeiculos() {
+    if (idxAtual < 0 || !clientes[idxAtual]) return;
+    const c = clientes[idxAtual];
+    const veis = c.veiculos || [];
+
+    document.getElementById("vei-modal-titulo").textContent = `VEÍCULOS — ${(c.codigo || "").toUpperCase()}`;
+    const corpo = document.getElementById("vei-modal-corpo");
+
+    const listaHtml = veis.length
+      ? veis.map((v, vi) => `
+          <div class="vei-card-row">
+            <div>
+              <div class="vei-title">${(v.modelo || "VEÍCULO").toUpperCase()}</div>
+              <div class="vei-sub">PLACA: ${(v.placa || "SEM PLACA").toUpperCase()}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger-text" onclick="removerVeiculoCliente(${vi})">REMOVER</button>
+          </div>
+        `).join("")
+      : `<div style="padding:12px; background:#f6f8fb; border:1px solid #e4e9f0; border-radius:6px; font-size:12px; color:#64748b; text-align:center;">
+           NENHUM VEÍCULO CADASTRADO PARA ESTE CLIENTE.
+         </div>`;
+
+    corpo.innerHTML = `
+      ${listaHtml}
+      <div style="border-top:1px solid #e4e9f0; margin-top:14px; padding-top:14px;">
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>VEÍCULO / MODELO</label>
+            <input type="text" id="novo-vei-modelo" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>PLACA</label>
+            <input type="text" id="novo-vei-placa" autocomplete="off">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-start;">
+          <button type="button" class="btn btn-primary" onclick="adicionarVeiculoCliente()">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            ADICIONAR VEÍCULO
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modal-veiculos").classList.add("open");
+  }
+
+  function adicionarVeiculoCliente() {
+    if (idxAtual < 0 || !clientes[idxAtual]) return;
+    const modelo = document.getElementById("novo-vei-modelo").value.trim().toUpperCase();
+    const placa = document.getElementById("novo-vei-placa").value.trim().toUpperCase();
+    if (!modelo && !placa) {
+      alert("INFORME O MODELO OU A PLACA DO VEÍCULO.");
+      return;
+    }
+    if (!clientes[idxAtual].veiculos) clientes[idxAtual].veiculos = [];
+    clientes[idxAtual].veiculos.push({
+      modelo: modelo || "VEÍCULO",
+      placa: placa || "SEM PLACA"
+    });
+    salvarLocal();
+    sincronizarClienteSupabase(clientes[idxAtual]);
+    renderLista();
+    abrirCliente(idxAtual);
+    abrirPainelVeiculos();
+  }
+
+  function removerVeiculoCliente(vi) {
+    if (idxAtual < 0 || !clientes[idxAtual]) return;
+    clientes[idxAtual].veiculos.splice(vi, 1);
+    salvarLocal();
+    sincronizarClienteSupabase(clientes[idxAtual]);
+    renderLista();
+    abrirCliente(idxAtual);
+    abrirPainelVeiculos();
+  }
+
+  function fecharPainelVeiculos() {
+    document.getElementById("modal-veiculos").classList.remove("open");
+  }
+
+  function limparTodosCamposFormulario() {
+    const ids = [
+      "f-cod", "f-tipo", "f-doc", "f-rg", "f-nome", "f-fantasia",
+      "f-tel", "f-email", "f-tabela", "f-limite", "f-situacao",
+      "f-cep", "f-end", "f-num", "f-bairro", "f-cidade", "f-uf",
+      "f-vei-modelo", "f-vei-placa", "f-obs"
+    ];
+    ids.forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    ultimoCnpjConsultado = "";
+    setStatusCnpj("", "");
+    fotoTempForm = "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", "");
+  }
+
+  function abrirCadastroCompleto() {
+    document.getElementById("f-idx").value = "-1";
+    document.getElementById("modal-titulo").textContent = "NOVO CLIENTE";
+
+    limparTodosCamposFormulario();
+
+    document.getElementById("tela-ver").style.display = "none";
+    document.getElementById("tela-form").style.display = "block";
+    document.getElementById("foot-ver").style.display = "none";
+    document.getElementById("foot-form").style.display = "flex";
+
+    document.getElementById("modal-cli").classList.add("open");
+    document.getElementById("f-doc").focus();
+  }
+
+  function editarSelecionado() {
+    if (idxAtual < 0 || !clientes[idxAtual]) {
+      if (!clientes.length) {
+        alert("NENHUM CLIENTE SELECIONADO PARA EDITAR.");
+        return;
+      }
+      idxAtual = 0;
+    }
+    const c = clientes[idxAtual];
+    document.getElementById("f-idx").value = idxAtual;
+    document.getElementById("modal-titulo").textContent = `EDITAR CLIENTE: ${(c.codigo || "").toUpperCase()}`;
+
+    fotoTempForm = c.foto || "";
+    renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
+
+    document.getElementById("f-cod").value = (c.codigo || "").toUpperCase();
+    document.getElementById("f-tipo").value = (c.tipo || "").toUpperCase();
+    document.getElementById("f-doc").value = (c.documento || "").toUpperCase();
+    document.getElementById("f-rg").value = (c.rg || "").toUpperCase();
+    document.getElementById("f-nome").value = (c.nome || "").toUpperCase();
+    document.getElementById("f-fantasia").value = (c.fantasia || "").toUpperCase();
+    document.getElementById("f-tel").value = (c.telefone || "").toUpperCase();
+    document.getElementById("f-email").value = (c.email || "").toUpperCase();
+    document.getElementById("f-tabela").value = (c.tabela || "").toUpperCase();
+    document.getElementById("f-limite").value = Number(c.limite) > 0 ? fmtMoeda(c.limite) : "";
+    document.getElementById("f-situacao").value = (c.situacao || "").toUpperCase();
+
+    document.getElementById("f-cep").value = (c.cep || "").toUpperCase();
+    document.getElementById("f-end").value = (c.endereco || "").toUpperCase();
+    document.getElementById("f-num").value = (c.numero || "").toUpperCase();
+    document.getElementById("f-bairro").value = (c.bairro || "").toUpperCase();
+    document.getElementById("f-cidade").value = (c.cidade || "").toUpperCase();
+    document.getElementById("f-uf").value = (c.uf || "").toUpperCase();
+
+    const primeiroVei = (c.veiculos && c.veiculos[0]) ? c.veiculos[0] : null;
+    document.getElementById("f-vei-modelo").value = primeiroVei ? (primeiroVei.modelo || "").toUpperCase() : "";
+    document.getElementById("f-vei-placa").value = primeiroVei ? (primeiroVei.placa || "").toUpperCase() : "";
+    document.getElementById("f-obs").value = (c.obs || "").toUpperCase();
+
+    ultimoCnpjConsultado = (c.documento || "").replace(/\D/g, "");
+    setStatusCnpj("", "");
+
+    document.getElementById("tela-ver").style.display = "none";
+    document.getElementById("tela-form").style.display = "block";
+    document.getElementById("foot-ver").style.display = "none";
+    document.getElementById("foot-form").style.display = "flex";
+    document.getElementById("modal-cli").classList.add("open");
+  }
+
+  function cancelarForm() {
+    const i = parseInt(document.getElementById("f-idx").value, 10);
+    if (i >= 0 && clientes[i]) abrirCliente(i);
+    else fecharModal();
+  }
+
+  async function salvarForm() {
+    const cod = document.getElementById("f-cod").value.trim().toUpperCase() || ("COD " + proximoNumeroCod());
+    const nome = document.getElementById("f-nome").value.trim().toUpperCase() || ("CLIENTE " + cod);
+    const i = parseInt(document.getElementById("f-idx").value, 10);
+
+    let veis = (i >= 0 && clientes[i] && Array.isArray(clientes[i].veiculos))
+      ? [...clientes[i].veiculos]
+      : [];
+
+    const veiMod = document.getElementById("f-vei-modelo").value.trim().toUpperCase();
+    const veiPla = document.getElementById("f-vei-placa").value.trim().toUpperCase();
+    if (veiMod || veiPla) {
+      if (veis.length > 0) {
+        veis[0] = { modelo: veiMod || "VEÍCULO", placa: veiPla || "SEM PLACA" };
+      } else {
+        veis.push({ modelo: veiMod || "VEÍCULO", placa: veiPla || "SEM PLACA" });
+      }
+    }
+
+    const docRaw = document.getElementById("f-doc").value.trim().toUpperCase();
+    const docDigits = docRaw.replace(/\D/g, "");
+    const docFinal = docDigits.length === 14 ? formatarCNPJ(docDigits) : docRaw;
+
+    const novoObj = {
+      codigo: cod,
+      tipo: document.getElementById("f-tipo").value.trim().toUpperCase() || (docDigits.length === 14 ? "JURÍDICA" : "FÍSICA"),
+      documento: docFinal,
+      rg: document.getElementById("f-rg").value.trim().toUpperCase(),
+      nome: nome,
+      fantasia: document.getElementById("f-fantasia").value.trim().toUpperCase(),
+      telefone: document.getElementById("f-tel").value.trim().toUpperCase(),
+      email: document.getElementById("f-email").value.trim().toUpperCase(),
+      tabela: document.getElementById("f-tabela").value.trim().toUpperCase() || "VAREJO",
+      limite: parseValor(document.getElementById("f-limite").value),
+      situacao: document.getElementById("f-situacao").value.trim().toUpperCase() || "ATIVO",
+      cep: document.getElementById("f-cep").value.trim().toUpperCase(),
+      endereco: document.getElementById("f-end").value.trim().toUpperCase(),
+      numero: document.getElementById("f-num").value.trim().toUpperCase(),
+      bairro: document.getElementById("f-bairro").value.trim().toUpperCase(),
+      cidade: document.getElementById("f-cidade").value.trim().toUpperCase(),
+      uf: document.getElementById("f-uf").value.trim().toUpperCase(),
+      veiculos: veis,
+      obs: document.getElementById("f-obs").value.trim().toUpperCase(),
+      foto: fotoTempForm
+    };
+
+    let destino = i;
+    if (i >= 0 && clientes[i]) {
+      clientes[i] = novoObj;
+    } else {
+      clientes.unshift(novoObj);
+      destino = 0;
+    }
+
+    salvarLocal();
+    sincronizarClienteSupabase(novoObj);
+    renderLista();
+    abrirCliente(destino);
+  }
+
+  async function excluirSelecionado() {
+    if (idxAtual < 0 || !clientes[idxAtual]) {
+      alert("SELECIONE UM CLIENTE DA LISTA PARA EXCLUIR.");
+      return;
+    }
+    const alvo = clientes[idxAtual];
+    if (!confirm(`EXCLUIR "${(alvo.codigo || "").toUpperCase()} — ${(alvo.nome || "").toUpperCase()}"?`)) return;
+
+    const codDel = alvo.codigo;
+    clientes.splice(idxAtual, 1);
+    idxAtual = -1;
+    document.getElementById("txt-sel").textContent = "CLIENTE EXCLUÍDO.";
+
+    salvarLocal();
+    excluirClienteSupabase(codDel);
+    fecharPainelVeiculos();
+    fecharModal();
+    renderLista();
+  }
+
+  function fecharModal() {
+    document.getElementById("modal-cli").classList.remove("open");
+  }
+
+  function consultaRapida(nome) {
+    const mapMod = {
+      "início": "home",
+      "inicio": "home",
+      "pedidos": "vendas",
+      "pedido de venda": "vendas",
+      "pedido de vendas": "vendas",
+      "vendas": "vendas",
+      "produtos": "produtos",
+      "clientes": "clientes",
+      "relatórios": "relatorios",
+      "relatorios": "relatorios",
+      "orçamento": "orcamento",
+      "orçamentos": "orcamento",
+      "nota de entrada": "entrada",
+      "entrada": "entrada",
+      "ofertas": "ofertas",
+      "destaques": "destaques"
+    };
+
+    const chave = (nome || "").toLowerCase().trim();
+    if (chave === "início" || chave === "inicio" || chave === "home") {
+      if (window.parent && typeof window.parent.irParaHome === "function") {
+        window.parent.irParaHome();
+      }
+      return;
+    }
+
+    const modId = mapMod[chave] || "clientes";
+    if (window.parent && typeof window.parent.abrirPorCimaVisualizacao === "function") {
+      window.parent.abrirPorCimaVisualizacao(modId);
+    }
+  }
+
+  function fecharConsulta() {}
+
+  renderLista();
+  carregarDoSupabase();
+</script>
+<script>
+  (function() {
+    var ARQ = { vendas: "modulopedidos.html", clientes: "moduloclientes.html", produtos: "moduloprodutos.html", relatorios: "modulorelatorios.html" };
+    var NOMES = { "INICIO": "home", "HOME": "home", "INICIAR": "home", "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas",
+      "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
+      "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento", "NOTA DE ENTRADA": "entrada" };
+    var filho = window.parent !== window;
+    var pilha = [];
+    function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase(); }
+    var atual = Object.keys(ARQ).filter(function(k) { return location.pathname.indexOf(ARQ[k]) >= 0; })[0];
+
+    function mostrar() {
+      pilha.forEach(function(p, i) { p.el.style.display = i === pilha.length - 1 ? "block" : "none"; });
+    }
+    function navegar(nome) {
+      var d = NOMES[norm(nome)];
+      if (!d) return;
+      if (d === "home") {
+        if (pilha.length) { pilha.pop().el.remove(); mostrar(); }
+        else window.location.href = "index.html#home";
+        return;
+      }
+      if (!ARQ[d]) { alert("ESTA TELA (" + norm(nome) + ") AINDA NÃO FOI CRIADA."); return; }
+      if (d === (pilha.length ? pilha[pilha.length - 1].id : atual)) return;
+      if (d === atual) { while (pilha.length) pilha.pop().el.remove(); return; }
+      var i = pilha.map(function(p) { return p.id; }).indexOf(d);
+      if (i >= 0) { pilha.push(pilha.splice(i, 1)[0]); mostrar(); return; }
+      var f = document.createElement("iframe");
+      f.src = ARQ[d];
+      f.title = d;
+      f.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:" + (100000 + pilha.length);
+      document.body.appendChild(f);
+      pilha.push({ id: d, el: f });
+      pilha.forEach(function(p, n) { p.el.style.zIndex = 100000 + n; });
+      mostrar();
+    }
+
+    document.addEventListener("click", function(e) {
+      var b = e.target.closest && e.target.closest(".nav-item, .top-tab");
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var nome = b.getAttribute("title") || b.textContent;
+      if (filho) window.parent.postMessage({ dadeNav: nome }, "*");
+      else navegar(nome);
+    }, true);
+
+    if (!filho) window.addEventListener("message", function(e) {
+      if (e.data && typeof e.data.dadeNav === "string" && pilha.some(function(p) { return p.el.contentWindow === e.source; })) navegar(e.data.dadeNav);
+    });
+  })();
+</script>
+</body>
+</html>
