@@ -39,8 +39,20 @@
     color: var(--navy);
   }
 
+  /* FORÇAS DE DISPOSITIVO: MOBILE SÓ MOBILE, WEB SÓ WEB */
   body.mode-pc #mob-wrapper { display: none !important; }
   body.mode-mobile #pc-wrapper { display: none !important; }
+
+  /* MODO MOBILE RESTRITO À ORIENTAÇÃO RETRATO (VERTICAL) SEM PRECISAR VIRAR O APARELHO */
+  @media screen and (max-width: 820px) {
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100dvh !important;
+      position: fixed !important;
+      overflow: hidden !important;
+    }
+  }
 
   .screen {
     display: none;
