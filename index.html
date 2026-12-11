@@ -282,7 +282,7 @@
   .mob-sq-base svg { width: 24px; height: 24px; stroke: var(--navy); fill: none; stroke-width: 1.8; }
   .mob-card-base span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
 
-  /* BARRA INFERIOR MOBILE COM COBERTURA TOTAL (TAMPA O DESENHO DE ABAIXO E FUNCIONA PERFEITAMENTE) */
+  /* BARRA INFERIOR MOBILE COM COBERTURA TOTAL E FUNCIONAMENTO COMPLETO */
   .mob-dock-scroll {
     position: absolute;
     bottom: 0;
@@ -610,7 +610,14 @@
       if (modId === "home") { iniciar(); return; }
       const mod = infoModulo(modId);
       if (!mod || !mod.pronto) { alert("MÓDULO AINDA NÃO INTEGRADO."); return; }
-      if (!janelas.has(modId)) criarJanela(mod);
+      
+      // SE JÁ ESTIVER ABERTO NA PILHA, APENAS TRAZ PARA O TOPO (NÃO APAGA DADOS DA TELA ATUAL)
+      if (janelas.has(modId)) {
+        trilha = trilha.filter(t => t.id !== modId);
+      } else {
+        criarJanela(mod);
+      }
+      
       trilha.push({ id: modId });
       naHome = false;
       desenhar();
@@ -650,11 +657,16 @@
       return mapa[k] || "";
     }
 
+    // COMUNICAÇÃO GLOBAL PARA QUE OS MÓDULOS (IFRAMES) CONVERSEM ENTRE SI E ABRAM MÓDULOS POR CIMA SEM FECHAR O ATUAL
     window.addEventListener("message", e => {
-      if (!e.data || typeof e.data.dadeNav !== "string") return;
-      const destino = resolverDestinoNav(e.data.dadeNav);
-      if (destino) abrirNano(destino); // Mantém compatibilidade
-      if (destino) abrirModulo(destino);
+      if (!e.data) return;
+      if (typeof e.data.dadeNav === "string") {
+        const destino = resolverDestinoNav(e.data.dadeNav);
+        if (destino) abrirModulo(destino);
+      }
+      if (typeof e.data.abrirModulo === "string") {
+        abrirModulo(e.data.abrirModulo);
+      }
     });
 
     function vincular(el, cb) {
@@ -662,7 +674,7 @@
     }
 
     document.querySelectorAll("[data-action='entrar-pc'], [data-action='entrar-mob']").forEach(b => vincular(b, entrarSistema));
-    document.querySelectorAll("[data-action='ir-home']").forEach(b => vincurl = vincular(b, irParaHome));
+    document.querySelectorAll("[data-action='ir-home']").forEach(b => vincular(b, irParaHome));
     document.querySelectorAll("[data-action='pagina-login']").forEach(b => vincular(b, irParaLogin));
     document.querySelectorAll("[data-mod]").forEach(b => {
       const modId = b.getAttribute("data-mod");
