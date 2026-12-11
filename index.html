@@ -39,7 +39,6 @@
     color: var(--navy);
   }
 
-  /* CONTROLE ABSOLUTO: IMPEDE QUE O WRAPPER DE PC APAREÇA NO CELULAR E VICE-VERSA */
   body.mode-pc #mob-wrapper { display: none !important; }
   body.mode-mobile #pc-wrapper { display: none !important; }
 
@@ -254,8 +253,56 @@
 
   .mob-home-base { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--gray); }
   .mob-home-top { height: 48px; background: var(--navy); display: flex; justify-content: flex-end; align-items: center; padding: 0 16px; flex-shrink: 0; }
-  .mob-grid-base { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; position: relative; z-index: 20; overflow-y: auto; }
+  .mob-grid-base { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; position: relative; z-index: 20; overflow-y: auto; padding-bottom: 90px; }
   .mob-card-base { background: #fff; border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; color: var(--navy); font: inherit; }
+  .mob-sq-base { width: 52px; height: 52px; border: 2px solid var(--navy); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .mob-sq-base svg { width: 26px; height: 26px; stroke: var(--navy); fill: none; stroke-width: 1.8; }
+
+  /* BARRA INFERIOR COM ROLAGEM E ÍCONES ORIGINAIS */
+  .mob-dock-scroll {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 78px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    background: #e5e5e5;
+    border-top: 1px solid rgba(6, 33, 71, 0.15);
+  }
+  .mob-dock-scroll::-webkit-scrollbar { display: none; }
+  .mob-dock-btn {
+    min-width: 72px;
+    height: 100%;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .mob-dock-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--navy);
+    fill: none;
+    stroke-width: 1.8;
+  }
 
   .pc-login-input, .mob-login-input {
     position: absolute;
@@ -267,6 +314,34 @@
     color: var(--navy);
     font-size: 14px;
     padding: 0 4px;
+  }
+
+  /* Cobre o texto desenhado na imagem quando o campo está em uso */
+  .mob-login-input:focus,
+  .mob-login-input:not(:placeholder-shown) { background: #fff; }
+
+  /* Esconde o olho automático do navegador Edge no login do celular */
+  #mob-pass-input::-ms-reveal { display: none; }
+
+  .mob-eye {
+    position: absolute; z-index: 40; top: 70.75%; left: 86%; width: 8%; height: 3.4%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; border: none; padding: 0; cursor: pointer; color: var(--navy);
+  }
+  .mob-eye svg { width: 75%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .mob-eye .risco { display: none; }
+  .mob-eye[aria-pressed="true"] .risco { display: inline; }
+
+  .mob-save {
+    position: absolute; z-index: 40; top: 78.18%; left: 4.54%; width: 50%; height: 3.23%;
+    cursor: pointer;
+  }
+  .mob-save input {
+    appearance: none; -webkit-appearance: none;
+    display: block; width: 11.48%; height: 100%; border-radius: 22%; cursor: pointer;
+  }
+  .mob-save input:checked {
+    background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 80% 80% no-repeat;
   }
 
   .janela { position: fixed; inset: 0; background: #fff; z-index: 200000; }
@@ -326,11 +401,11 @@
     <div class="pc-top-nav"><button type="button" class="pc-avatar" data-action="ir-home"></button></div>
     <div class="pc-body-wrap">
       <div class="pc-side">
-        <button type="button" class="pc-side-btn" data-action="ir-home"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="vendas"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="produtos"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="relatorios"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></button>
+        <button type="button" class="pc-side-btn" data-action="ir-home" title="Início"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="vendas" title="Vendas"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="clientes" title="Clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="produtos" title="Produtos"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="relatorios" title="Relatórios"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></button>
       </div>
       <div class="pc-main">
         <div class="pc-brand-title" id="pc-brand-label">DE AUTO PEÇAS</div>
@@ -344,9 +419,7 @@
         </div>
       </div>
     </div>
-    <div class="pc-stage">
-      <img id="img-home-pc" class="art-overlay" alt="">
-    </div>
+    <div class="pc-stage"><img id="img-home-pc" class="art-overlay" alt=""></div>
   </section>
 </div>
 
@@ -363,19 +436,25 @@
       </div>
     </div>
     <img id="img-login-mob" class="art-overlay" alt="">
-    <input type="text" id="mob-user-input" class="mob-login-input art-ctrl" style="top:60.7%; left:9.8%; width:80.2%; height:4.0%;">
-    <input type="password" id="mob-pass-input" class="mob-login-input art-ctrl" style="top:71.2%; left:9.8%; width:72.0%; height:4.0%;">
+    <input type="text" id="mob-user-input" class="mob-login-input art-ctrl" placeholder=" " style="top:61.0%; left:6.2%; width:83.8%; height:3.1%;">
+    <input type="password" id="mob-pass-input" class="mob-login-input art-ctrl" placeholder=" " style="top:71.1%; left:6.2%; width:79.0%; height:3.2%;">
+    <button type="button" id="mob-eye" class="mob-eye art-ctrl" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 16"><path d="M1 8s4-6.5 11-6.5S23 8 23 8s-4 6.5-11 6.5S1 8 1 8z"/><circle cx="12" cy="8" r="3.2"/><path class="risco" d="M4 15L20 1"/></svg></button>
+    <label class="mob-save art-ctrl"><input type="checkbox" id="mob-save-check" aria-label="Salvar usuário e senha"></label>
     <button type="button" class="hotspot art-ctrl" data-action="entrar-mob" style="top:84.2%; left:7.0%; width:86.0%; height:8.8%;"></button>
   </section>
 
   <section id="mob-home-screen" class="screen">
     <div class="mob-home-base">
-      <div class="mob-home-top"><button type="button" class="pc-avatar" data-action="ir-home"></button></div>
+      <div class="mob-home-top"><button type="button" class="pc-avatar" data-action="ir-home" title="Início"></button></div>
       <div class="mob-grid-base">
-        <button type="button" class="mob-card-base" data-mod="vendas"><span>Vendas</span></button>
-        <button type="button" class="mob-card-base" data-mod="clientes"><span>Clientes</span></button>
-        <button type="button" class="mob-card-base" data-mod="produtos"><span>Produtos</span></button>
-        <button type="button" class="mob-card-base" data-mod="relatorios"><span>Relatórios</span></button>
+        <button type="button" class="mob-card-base" data-mod="vendas"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></div><span>Vendas</span></button>
+        <button type="button" class="mob-card-base" data-mod="clientes"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></div><span>Clientes</span></button>
+        <button type="button" class="mob-card-base" data-mod="produtos"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></div><span>Produtos</span></button>
+        <button type="button" class="mob-card-base" data-mod="relatorios"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></div><span>Relatórios</span></button>
+        <button type="button" class="mob-card-base" data-mod="ofertas"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div><span>Ofertas</span></button>
+        <button type="button" class="mob-card-base" data-mod="entrada"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M21 12h-7m0 0l3-3m-3 3l3 3"/></svg></div><span>Entrada</span></button>
+        <button type="button" class="mob-card-base" data-mod="destaques"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg></div><span>Destaques</span></button>
+        <button type="button" class="mob-card-base" data-mod="orcamento"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div><span>Orçamento</span></button>
       </div>
     </div>
     <img id="img-home-mob" class="art-overlay" alt="">
@@ -383,6 +462,50 @@
     <button type="button" class="hotspot art-ctrl" data-mod="clientes" style="top:11.0%; left:51.6%; width:42.0%; height:16.8%;"></button>
     <button type="button" class="hotspot art-ctrl" data-mod="produtos" style="top:30.6%; left:6.4%; width:42.0%; height:16.8%;"></button>
     <button type="button" class="hotspot art-ctrl" data-mod="relatorios" style="top:30.6%; left:51.6%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="ofertas" style="top:50.2%; left:6.4%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="entrada" style="top:50.2%; left:51.6%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="destaques" style="top:69.9%; left:6.4%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-action="pagina-login" style="top:69.9%; left:51.6%; width:42.0%; height:16.8%;"></button>
+
+    <!-- BARRA INFERIOR COM ROLAGEM E TODOS OS BOTÕES -->
+    <div class="mob-dock-scroll" id="mob-dock-scroll">
+      <button type="button" class="mob-dock-btn" data-action="pagina-login" title="Início">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+        <span>Início</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="vendas" title="Vendas">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg>
+        <span>Vendas</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="clientes" title="Clientes">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg>
+        <span>Clientes</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="produtos" title="Produtos">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+        <span>Produtos</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="relatorios" title="Relatórios">
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg>
+        <span>Relatórios</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="ofertas" title="Ofertas">
+        <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>
+        <span>Ofertas</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="entrada" title="Entrada">
+        <svg viewBox="0 0 24 24"><path d="M21 12h-7m0 0l3-3m-3 3l3 3"/></svg>
+        <span>Entrada</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="destaques" title="Destaques">
+        <svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg>
+        <span>Destaques</span>
+      </button>
+      <button type="button" class="mob-dock-btn" data-mod="orcamento" title="Orçamento">
+        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
+        <span>Orçamento</span>
+      </button>
+    </div>
   </section>
 </div>
 
@@ -433,7 +556,7 @@
     }
 
     function desenhar() {
-      const topo = trilha.length ? trilha[trilha.length - 1].id : "";
+      const topo = !naHome && trilha.length ? trilha[trilha.length - 1].id : "";
       const ordem = [];
       for (let i = trilha.length - 1; i >= 0; i--) {
         if (!ordem.includes(trilha[i].id)) ordem.unshift(trilha[i].id);
@@ -469,7 +592,6 @@
     }
 
     function iniciar() {
-      trilha = [];
       naHome = true;
       desenhar();
       const isMob = document.body.classList.contains("mode-mobile");
@@ -478,11 +600,36 @@
 
     function irParaHome() { iniciar(); }
 
+    function irParaLogin() {
+      naHome = true;
+      desenhar();
+      const isMob = document.body.classList.contains("mode-mobile");
+      mostrarTela(isMob ? "mob-login-screen" : "pc-login-screen");
+    }
+
     function entrarSistema() {
       naHome = true;
       const isMob = document.body.classList.contains("mode-mobile");
       mostrarTela(isMob ? "mob-home-screen" : "pc-home-screen");
     }
+
+    function resolverDestinoNav(raw) {
+      const k = String(raw || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+      const mapa = {
+        "INICIO": "home", "INICIAR": "home", "HOME": "home",
+        "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas", "PEDIDO DE VENDAS": "vendas", "VENDAS": "vendas",
+        "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
+        "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento",
+        "NOTA DE ENTRADA": "entrada", "ENTRADA": "entrada", "OFERTAS": "ofertas", "DESTAQUES": "destaques"
+      };
+      return mapa[k] || "";
+    }
+
+    window.addEventListener("message", e => {
+      if (!e.data || typeof e.data.dadeNav !== "string") return;
+      const destino = resolverDestinoNav(e.data.dadeNav);
+      if (destino) abrirModulo(destino);
+    });
 
     function vincular(el, cb) {
       el.addEventListener("click", e => { e.preventDefault(); cb(); });
@@ -490,9 +637,19 @@
 
     document.querySelectorAll("[data-action='entrar-pc'], [data-action='entrar-mob']").forEach(b => vincular(b, entrarSistema));
     document.querySelectorAll("[data-action='ir-home']").forEach(b => vincular(b, irParaHome));
+    document.querySelectorAll("[data-action='pagina-login']").forEach(b => vincular(b, irParaLogin));
     document.querySelectorAll("[data-mod]").forEach(b => {
       const modId = b.getAttribute("data-mod");
       vincular(b, () => abrirModulo(modId));
+    });
+
+    const olho = document.getElementById("mob-eye");
+    vincular(olho, () => {
+      const senha = document.getElementById("mob-pass-input");
+      const mostrar = senha.type === "password";
+      senha.type = mostrar ? "text" : "password";
+      olho.setAttribute("aria-pressed", String(mostrar));
+      olho.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
     });
 
     window.irParaHome = irParaHome;
