@@ -39,9 +39,9 @@
     color: var(--navy);
   }
 
+  /* CONTROLE ABSOLUTO: IMPEDE QUE O WRAPPER DE PC APAREÇA NO CELULAR E VICE-VERSA */
   body.mode-pc #mob-wrapper { display: none !important; }
   body.mode-mobile #pc-wrapper { display: none !important; }
-  body.mode-mobile .mod-side-hide-mob { display: none !important; }
 
   .screen {
     display: none;
@@ -102,16 +102,6 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .pc-top-pill-hotspot {
-    z-index: 90 !important;
-    pointer-events: auto !important;
-    border-radius: 999px;
-  }
-  .pc-side-hotspot {
-    z-index: 90 !important;
-    pointer-events: auto !important;
-    border-radius: 10px;
-  }
 
   .pc-win-bar {
     height: 36px;
@@ -157,14 +147,12 @@
     font-size: 14px;
     padding: 2px 2px;
   }
-  .pc-base-input:focus { border-bottom-color: var(--navy); }
   .pc-base-pass-row {
     display: flex;
     align-items: center;
     border-bottom: 1.5px solid #64748b;
     margin-bottom: 18px;
   }
-  .pc-base-pass-row:focus-within { border-bottom-color: var(--navy); }
   .pc-base-pass-row .pc-base-input {
     flex: 1;
     border-bottom: none;
@@ -201,7 +189,6 @@
     cursor: pointer;
     transition: opacity 0.15s ease;
   }
-  .pc-btn-fake:hover { opacity: 0.9; }
 
   .pc-top-nav { height: 48px; background: var(--navy); display: flex; align-items: center; padding: 0 16px; gap: 12px; flex-shrink: 0; }
   .pc-avatar { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #fff; cursor: pointer; background: transparent; flex-shrink: 0; }
@@ -219,16 +206,10 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background-color 0.15s ease;
   }
-  .pc-side-btn:hover { background: rgba(255, 255, 255, 0.16); }
-  .pc-side-btn.current-mod { background: rgba(255, 255, 255, 0.24); box-shadow: inset 3px 0 0 #f4f1ea; }
   .pc-side-btn svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; pointer-events: none; }
   .pc-main { flex: 1; display: flex; flex-direction: column; padding: 8px 22px 20px; min-width: 0; }
   .pc-brand-title { text-align: right; font-size: 15px; font-weight: 500; margin-bottom: 8px; }
-  .pc-pills-row { display: flex; gap: 10px; margin-bottom: 14px; position: relative; z-index: 20; flex-wrap: wrap; }
-  .pc-pill-fake { background: var(--cream); border: 1px solid #d6d3c9; padding: 7px 20px; border-radius: 22px; font-size: 13px; font-weight: 500; color: var(--navy); box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; }
-  .pc-pill-fake:hover { background: #ebe6da; }
   .pc-hero-panel {
     flex: 1;
     border-radius: 6px;
@@ -258,72 +239,10 @@
     border-radius: 16px;
     font: inherit;
     color: inherit;
-    transition: background-color 0.15s ease, transform 0.1s ease;
   }
-  .pc-c-item:hover { background: rgba(6, 33, 71, 0.10); }
-  .pc-c-item:active { transform: scale(0.97); }
   .pc-c-circle { width: 72px; height: 72px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
   .pc-c-circle svg { width: 34px; height: 34px; stroke: #fff; fill: none; stroke-width: 1.8; }
   .pc-c-lbl { background: var(--navy); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 10px; text-transform: uppercase; white-space: nowrap; }
-
-  .pc-clock {
-    position: absolute;
-    bottom: 11.5%;
-    right: 3.5%;
-    z-index: 25;
-    color: var(--white);
-    text-align: right;
-    pointer-events: none;
-    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
-  }
-  .pc-clock .time { font-size: clamp(34px, 3.6vw, 54px); font-weight: 700; line-height: 1; letter-spacing: 1.5px; }
-  .pc-clock .date { font-size: clamp(12px, 1vw, 15px); opacity: 0.92; margin-top: 4px; text-transform: capitalize; }
-
-  #dade-minimized-bar {
-    display: none;
-    position: fixed;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 180;
-    background: rgba(6, 33, 71, 0.96);
-    color: #fff;
-    border: 1.5px solid #f4f1ea;
-    border-radius: 999px;
-    padding: 5px 12px;
-    align-items: center;
-    gap: 8px;
-    max-width: 94vw;
-    overflow-x: auto;
-    box-shadow: 0 10px 26px rgba(6, 33, 71, 0.35);
-  }
-  #dade-minimized-bar.visible { display: flex; }
-  #dade-minimized-bar::-webkit-scrollbar { display: none; }
-  .min-chip {
-    background: #f4f1ea;
-    color: #062147;
-    border: none;
-    border-radius: 999px;
-    padding: 4px 11px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
-  .min-chip:hover { background: #fff; }
-  .min-close-all {
-    background: #b91c1c;
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 10.5px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
 
   .mob-login-base { width: 100%; height: 100%; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 25%, #16488a 0%, #062147 75%); }
   .mob-login-top { height: 48%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; }
@@ -331,76 +250,14 @@
   .mob-box-fake { border: 1.5px solid var(--navy); border-radius: 12px; padding: 8px 14px; font-size: 13px; margin-bottom: 10px; background: #fff; position: relative; }
   .mob-box-lbl { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
   .mob-base-input { width: 100%; border: none; outline: none; background: transparent; color: var(--navy); font-size: 14px; font-weight: 500; padding: 2px 0; }
-  .mob-base-input::placeholder { color: #64748b; font-weight: 500; opacity: 1; }
-  .mob-base-pass-row { display: flex; align-items: center; gap: 8px; }
-  .mob-base-eye { background: transparent; border: none; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center; color: var(--navy); }
-  .mob-base-eye svg { width: 20px; height: 20px; stroke: var(--navy); fill: none; stroke-width: 1.8; }
-  .mob-save-row-fake { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy); margin: 4px 0 8px; cursor: pointer; user-select: none; }
-  .mob-save-row-fake input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
   .mob-btn-fake { width: 100%; background: var(--navy); color: #fff; text-align: center; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 15px; border: none; cursor: pointer; }
 
   .mob-home-base { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--gray); }
   .mob-home-top { height: 48px; background: var(--navy); display: flex; justify-content: flex-end; align-items: center; padding: 0 16px; flex-shrink: 0; }
   .mob-grid-base { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; position: relative; z-index: 20; overflow-y: auto; }
   .mob-card-base { background: #fff; border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); cursor: pointer; color: var(--navy); font: inherit; }
-  .mob-sq-base { width: 52px; height: 52px; border: 2px solid var(--navy); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
-  .mob-sq-base svg { width: 26px; height: 26px; stroke: var(--navy); fill: none; stroke-width: 1.8; }
-  .mob-card-base span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; text-align: center; }
 
-  .mob-dock-scroll {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 12.5%;
-    z-index: 35;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x;
-    background: var(--gray);
-    border-top: 1px solid rgba(6, 33, 71, 0.10);
-    user-select: none;
-  }
-  .mob-dock-scroll::-webkit-scrollbar { display: none; }
-  .mob-dock-btn {
-    min-width: 78px;
-    height: 84%;
-    flex-shrink: 0;
-    border-radius: 16px;
-    border: 1.5px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--navy);
-    font-size: 8.8px;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 4px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    touch-action: pan-x;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-    outline: none;
-  }
-  .mob-dock-btn svg {
-    width: 20px;
-    height: 20px;
-    stroke: var(--navy);
-    fill: none;
-    stroke-width: 1.8;
-    flex-shrink: 0;
-    pointer-events: none;
-  }
-  .mob-dock-btn:active { transform: scale(0.96); }
-
-  .pc-login-input {
+  .pc-login-input, .mob-login-input {
     position: absolute;
     z-index: 35;
     pointer-events: auto;
@@ -408,97 +265,13 @@
     border: none;
     outline: none;
     color: var(--navy);
-    font-size: 15px;
+    font-size: 14px;
     padding: 0 4px;
   }
-  .pc-eye-art-btn {
-    position: absolute;
-    z-index: 36;
-    pointer-events: auto;
-    background: transparent;
-    border: none;
-    outline: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-  }
-  .pc-eye-art-btn svg {
-    width: 20px;
-    height: 20px;
-    stroke: var(--navy);
-    fill: none;
-    stroke-width: 1.9;
-    pointer-events: none;
-  }
 
-  .mob-login-input {
-    position: absolute;
-    z-index: 35;
-    pointer-events: auto;
-    background: #ffffff;
-    border: none;
-    outline: none;
-    color: var(--navy);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: normal;
-    padding: 0 2px;
-    border-radius: 4px;
-  }
-  .mob-login-input::placeholder {
-    color: #7c7c7c;
-    font-weight: 600;
-    opacity: 1;
-  }
-
-  .mob-save-btn {
-    position: absolute;
-    z-index: 36;
-    pointer-events: auto;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    touch-action: manipulation;
-  }
-  .mob-save-box {
-    width: 21px;
-    height: 21px;
-    margin-left: 2px;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1;
-    background: transparent;
-  }
-  .mob-save-btn.checked .mob-save-box { background: var(--navy); }
-
-  .janela { position: fixed; inset: 0; background: #fff; }
-  .janela.oculta { visibility: hidden; pointer-events: none; }
+  .janela { position: fixed; inset: 0; background: #fff; z-index: 200000; }
+  .janela.oculta { display: none !important; }
   .janela iframe { width: 100%; height: 100%; border: none; display: block; }
-  #dade-minimized-bar { display: none !important; }
-
-  #mob-home-screen.has-art .mob-dock-scroll {
-    display: flex !important; position: absolute; left: 0; right: 0; bottom: 0; top: 88.4%; height: auto;
-    z-index: 95; background: #e5e5e5 !important; align-items: center; justify-content: flex-start; flex-wrap: nowrap;
-    gap: 2%; padding: 0 5%; overflow-x: auto; overflow-y: hidden; border: 0; box-shadow: none; cursor: grab;
-  }
-  #mob-home-screen.has-art .mob-dock-btn {
-    flex: 0 0 23%; width: auto; min-width: 0; height: 78%; max-height: none; margin: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    background: #fff; border: 1.5px solid var(--navy); border-radius: 24px; color: var(--navy);
-    text-transform: uppercase; overflow: hidden; box-shadow: 0 3px 8px rgba(6, 33, 71, 0.22);
-  }
-  #mob-home-screen.has-art .mob-dock-btn svg { width: auto; height: 46%; aspect-ratio: 1; stroke: var(--navy); }
-  #mob-home-screen.has-art .mob-dock-btn span { font-size: clamp(9px, 2.6vw, 13px); font-weight: 700; white-space: nowrap; }
 </style>
 </head>
 <body class="mode-pc">
@@ -530,114 +303,49 @@
   <section id="pc-login-screen" class="screen active">
     <div class="pc-win-bar"><span>—</span><span>▢</span><span>✕</span></div>
     <div class="pc-login-bg">
-      <div style="position:absolute;top:35px;left:45px;color:#fff;font-size:19px;">SISTEMA DE GESTÃO</div>
-      <div style="position:absolute;bottom:35px;left:45px;color:#fff;font-size:19px;font-weight:700;">( LOGO )</div>
       <div class="pc-glass-card">
         <label for="pc-base-user">Usuário</label>
-        <input type="text" id="pc-base-user" class="pc-base-input" aria-label="Usuário">
+        <input type="text" id="pc-base-user" class="pc-base-input">
         <label for="pc-base-pass">Senha</label>
         <div class="pc-base-pass-row">
-          <input type="password" id="pc-base-pass" class="pc-base-input" aria-label="Senha">
-          <button type="button" id="pc-base-eye" class="pc-pass-eye" title="Mostrar ou ocultar senha">
-            <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+          <input type="password" id="pc-base-pass" class="pc-base-input">
+          <button type="button" id="pc-base-eye" class="pc-pass-eye"><svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-        <div class="pc-glass-foot">
-          <span style="font-size:12px;color:#475569;">Esqueceu sua senha?</span>
-          <button type="button" class="pc-btn-fake" data-action="entrar-pc">Conectar</button>
-        </div>
+        <div class="pc-glass-foot"><button type="button" class="pc-btn-fake" data-action="entrar-pc">Conectar</button></div>
       </div>
     </div>
-
     <div class="pc-stage">
       <img id="img-login-pc" class="art-overlay" alt="">
-      <input type="text" class="pc-login-input art-ctrl" style="top:41.2%; left:37.5%; width:31.5%; height:3.6%;" aria-label="Usuário">
-      <input type="password" id="pc-pass-input" class="pc-login-input art-ctrl" style="top:52.8%; left:37.5%; width:21.5%; height:3.6%;" aria-label="Senha">
-      <button type="button" id="pc-toggle-pass" class="pc-eye-art-btn art-ctrl" style="top:52.8%; left:59.2%; width:2.2%; height:3.6%;" title="Mostrar ou ocultar senha">
-        <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-      <button type="button" class="hotspot art-ctrl" data-action="entrar-pc" style="top:60.4%; left:52.4%; width:9.8%; height:6.4%;" title="Conectar"></button>
+      <input type="text" class="pc-login-input art-ctrl" style="top:41.2%; left:37.5%; width:31.5%; height:3.6%;">
+      <input type="password" id="pc-pass-input" class="pc-login-input art-ctrl" style="top:52.8%; left:37.5%; width:21.5%; height:3.6%;">
+      <button type="button" class="hotspot art-ctrl" data-action="entrar-pc" style="top:60.4%; left:52.4%; width:9.8%; height:6.4%;"></button>
     </div>
   </section>
 
   <section id="pc-home-screen" class="screen">
-    <div class="pc-top-nav">
-      <button type="button" class="pc-avatar" data-action="ir-home" title="Iniciar"></button>
-    </div>
+    <div class="pc-top-nav"><button type="button" class="pc-avatar" data-action="ir-home"></button></div>
     <div class="pc-body-wrap">
       <div class="pc-side">
-        <button type="button" class="pc-side-btn" data-action="ir-home" title="Iniciar"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="vendas" title="Pedido de Venda"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="clientes" title="Clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="produtos" title="Produtos"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="relatorios" title="Relatórios"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="ofertas" title="Ofertas"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="entrada" title="Nota de Entrada"><svg viewBox="0 0 24 24"><path d="M21 12h-7m0 0l3-3m-3 3l3 3"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="destaques" title="Destaques"><svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg></button>
-        <button type="button" class="pc-side-btn" data-mod="orcamento" title="Orçamento"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></button>
+        <button type="button" class="pc-side-btn" data-action="ir-home"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="vendas"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="produtos"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></button>
+        <button type="button" class="pc-side-btn" data-mod="relatorios"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></button>
       </div>
       <div class="pc-main">
-        <div class="pc-brand-title" id="pc-brand-label">DE AUTO PEÇAS ATACADO E VAREJO</div>
-        <div class="pc-pills-row">
-          <button type="button" class="pc-pill-fake" data-action="ir-home">Iniciar</button>
-          <button type="button" class="pc-pill-fake" data-mod="vendas">Pedido de Venda</button>
-          <button type="button" class="pc-pill-fake" data-mod="produtos">Produtos</button>
-          <button type="button" class="pc-pill-fake" data-mod="clientes">Clientes</button>
-          <button type="button" class="pc-pill-fake" data-mod="relatorios">Relatórios</button>
-          <button type="button" class="pc-pill-fake" data-mod="entrada">Nota de Entrada</button>
-          <button type="button" class="pc-pill-fake" data-mod="ofertas">Ofertas</button>
-          <button type="button" class="pc-pill-fake" data-mod="destaques">Destaques</button>
-          <button type="button" class="pc-pill-fake" data-mod="orcamento">Orçamento</button>
-          <button type="button" class="pc-pill-fake" data-action="voltar-login" title="Sair para Login">Sair</button>
-        </div>
+        <div class="pc-brand-title" id="pc-brand-label">DE AUTO PEÇAS</div>
         <div class="pc-hero-panel">
           <div class="pc-center-card">
-            <button type="button" class="pc-c-item" data-mod="vendas" title="Pedido de Vendas"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></div><span class="pc-c-lbl">Pedido de Vendas</span></button>
-            <button type="button" class="pc-c-item" data-mod="clientes" title="Clientes"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></div><span class="pc-c-lbl">Clientes</span></button>
-            <button type="button" class="pc-c-item" data-mod="produtos" title="Produtos"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></div><span class="pc-c-lbl">Produtos</span></button>
-            <button type="button" class="pc-c-item" data-mod="relatorios" title="Relatórios"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></div><span class="pc-c-lbl">Relatórios</span></button>
-            <button type="button" class="pc-c-item" data-mod="ofertas" title="Ofertas"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div><span class="pc-c-lbl">Ofertas</span></button>
-            <button type="button" class="pc-c-item" data-mod="entrada" title="Nota de Entrada"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M21 12h-7m0 0l3-3m-3 3l3 3"/></svg></div><span class="pc-c-lbl">Nota de Entrada</span></button>
-            <button type="button" class="pc-c-item" data-mod="destaques" title="Destaques"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg></div><span class="pc-c-lbl">Destaques</span></button>
-            <button type="button" class="pc-c-item" data-mod="orcamento" title="Orçamento"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div><span class="pc-c-lbl">Orçamento</span></button>
+            <button type="button" class="pc-c-item" data-mod="vendas"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></div><span class="pc-c-lbl">Vendas</span></button>
+            <button type="button" class="pc-c-item" data-mod="clientes"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></div><span class="pc-c-lbl">Clientes</span></button>
+            <button type="button" class="pc-c-item" data-mod="produtos"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></div><span class="pc-c-lbl">Produtos</span></button>
+            <button type="button" class="pc-c-item" data-mod="relatorios"><div class="pc-c-circle"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></div><span class="pc-c-lbl">Relatórios</span></button>
           </div>
         </div>
       </div>
     </div>
-
     <div class="pc-stage">
       <img id="img-home-pc" class="art-overlay" alt="">
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-action="pagina-login" style="top:13.3%; left:10.3%; width:13.5%; height:7.0%;" title="Home"></button>
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-mod="vendas" style="top:13.3%; left:24.4%; width:13.5%; height:7.0%;" title="Pedido de Venda"></button>
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-mod="produtos" style="top:13.3%; left:38.5%; width:13.5%; height:7.0%;" title="Produtos"></button>
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-mod="clientes" style="top:13.3%; left:52.7%; width:13.5%; height:7.0%;" title="Clientes"></button>
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-mod="relatorios" style="top:13.3%; left:66.7%; width:13.5%; height:7.0%;" title="Relatórios"></button>
-      <button type="button" class="hotspot pc-top-pill-hotspot art-ctrl" data-mod="entrada" style="top:13.3%; left:80.8%; width:13.5%; height:7.0%;" title="Nota de Entrada"></button>
-
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-action="ir-home" style="top:12.5%; left:0.3%; width:5.0%; height:7.4%;" title="Iniciar"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="vendas" style="top:20.4%; left:0.3%; width:5.0%; height:7.2%;" title="Pedido de Venda"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="clientes" style="top:27.9%; left:0.3%; width:5.0%; height:7.2%;" title="Clientes"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="produtos" style="top:35.5%; left:0.3%; width:5.0%; height:7.2%;" title="Produtos"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="relatorios" style="top:43.1%; left:0.3%; width:5.0%; height:7.2%;" title="Relatórios"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="ofertas" style="top:50.6%; left:0.3%; width:5.0%; height:7.2%;" title="Ofertas"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="entrada" style="top:58.2%; left:0.3%; width:5.0%; height:7.2%;" title="Nota de Entrada"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="destaques" style="top:65.7%; left:0.3%; width:5.0%; height:7.2%;" title="Destaques"></button>
-      <button type="button" class="hotspot pc-side-hotspot art-ctrl" data-mod="orcamento" style="top:73.2%; left:0.3%; width:5.0%; height:7.2%;" title="Orçamento"></button>
-
-      <button type="button" class="hotspot art-ctrl" data-mod="vendas" style="top:42.3%; left:28.9%; width:10.6%; height:17.5%;" title="Pedido de Vendas"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="clientes" style="top:42.3%; left:40.6%; width:10.6%; height:17.5%;" title="Clientes"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="produtos" style="top:42.3%; left:52.0%; width:10.6%; height:17.5%;" title="Produtos"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="relatorios" style="top:42.3%; left:63.7%; width:10.6%; height:17.5%;" title="Relatórios"></button>
-
-      <button type="button" class="hotspot art-ctrl" data-mod="ofertas" style="top:61.4%; left:28.9%; width:10.6%; height:17.5%;" title="Ofertas"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="entrada" style="top:61.4%; left:40.6%; width:10.6%; height:17.5%;" title="Nota de Entrada"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="destaques" style="top:61.4%; left:52.0%; width:10.6%; height:17.5%;" title="Destaques"></button>
-      <button type="button" class="hotspot art-ctrl" data-mod="orcamento" style="top:61.4%; left:63.7%; width:10.6%; height:17.5%;" title="Orçamento"></button>
-
-      <div class="pc-clock art-ctrl">
-        <div class="time" id="clock-time">00:00</div>
-        <div class="date" id="clock-date"></div>
-      </div>
     </div>
   </section>
 </div>
@@ -645,110 +353,36 @@
 <div id="mob-wrapper">
   <section id="mob-login-screen" class="screen active">
     <div class="mob-login-base">
-      <div class="mob-login-top">
-        <h2 style="font-size:20px;">DE AUTO PEÇAS ATACADO E VAREJO</h2>
-        <p style="font-size:13px;opacity:0.85;">Sistema Interno</p>
-      </div>
+      <div class="mob-login-top"><h2>DE AUTO PEÇAS</h2></div>
       <div class="mob-login-sheet">
         <div>
-          <h3 style="text-align:center;margin-bottom:14px;">Entrar na sua conta</h3>
-          <div class="mob-box-fake">
-            <label class="mob-box-lbl" for="mob-base-user">Usuário</label>
-            <input type="text" id="mob-base-user" class="mob-base-input" placeholder="Seu e-mail, CPF">
-          </div>
-          <div class="mob-box-fake">
-            <label class="mob-box-lbl" for="mob-base-pass">Senha</label>
-            <div class="mob-base-pass-row">
-              <input type="password" id="mob-base-pass" class="mob-base-input" placeholder="Sua senha">
-              <button type="button" id="mob-base-eye" class="mob-base-eye" title="Mostrar ou ocultar senha">
-                <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-          <label class="mob-save-row-fake" for="mob-base-save">
-            <input type="checkbox" id="mob-base-save">
-            <span>Salvar usuário e senha</span>
-          </label>
+          <div class="mob-box-fake"><label class="mob-box-lbl">Usuário</label><input type="text" id="mob-base-user" class="mob-base-input"></div>
+          <div class="mob-box-fake"><label class="mob-box-lbl">Senha</label><input type="password" id="mob-base-pass" class="mob-base-input"></div>
         </div>
         <button type="button" class="mob-btn-fake" data-action="entrar-mob">Entrar</button>
       </div>
     </div>
-
     <img id="img-login-mob" class="art-overlay" alt="">
-    <input type="text" id="mob-user-input" class="mob-login-input art-ctrl" placeholder="Seu e-mail, CPF" style="top:60.7%; left:9.8%; width:80.2%; height:4.0%;" aria-label="Usuário">
-    <input type="password" id="mob-pass-input" class="mob-login-input art-ctrl" placeholder="Sua senha" style="top:71.2%; left:9.8%; width:72.0%; height:4.0%;" aria-label="Senha">
-    <button type="button" id="mob-toggle-pass" class="hotspot art-ctrl" style="top:70.8%; left:83.0%; width:7.5%; height:4.4%;" title="Mostrar ou ocultar senha"></button>
-    <button type="button" id="mob-save-btn" class="mob-save-btn art-ctrl" role="checkbox" aria-checked="false" style="top:78.2%; left:7.0%; width:53.0%; height:4.0%;" title="Salvar usuário e senha">
-      <span class="mob-save-box" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="hotspot art-ctrl" data-action="entrar-mob" style="top:84.2%; left:7.0%; width:86.0%; height:8.8%;" title="Entrar"></button>
+    <input type="text" id="mob-user-input" class="mob-login-input art-ctrl" style="top:60.7%; left:9.8%; width:80.2%; height:4.0%;">
+    <input type="password" id="mob-pass-input" class="mob-login-input art-ctrl" style="top:71.2%; left:9.8%; width:72.0%; height:4.0%;">
+    <button type="button" class="hotspot art-ctrl" data-action="entrar-mob" style="top:84.2%; left:7.0%; width:86.0%; height:8.8%;"></button>
   </section>
 
   <section id="mob-home-screen" class="screen">
     <div class="mob-home-base">
-      <div class="mob-home-top">
-        <button type="button" class="pc-avatar" data-action="ir-home" title="Iniciar"></button>
-      </div>
-      <div class="mob-grid-base" style="padding-bottom:14vh;">
-        <button type="button" class="mob-card-base" data-mod="vendas"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg></div><span>Pedido de Vendas</span></button>
-        <button type="button" class="mob-card-base" data-mod="clientes"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></div><span>Clientes</span></button>
-        <button type="button" class="mob-card-base" data-mod="produtos"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg></div><span>Produtos</span></button>
-        <button type="button" class="mob-card-base" data-mod="relatorios"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/></svg></div><span>Relatórios</span></button>
-        <button type="button" class="mob-card-base" data-mod="ofertas"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div><span>Ofertas</span></button>
-        <button type="button" class="mob-card-base" data-mod="entrada"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><path d="M21 12h-7m0 0l3-3m-3 3l3 3"/></svg></div><span>Nota de Entrada</span></button>
-        <button type="button" class="mob-card-base" data-mod="destaques"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg></div><span>Destaques</span></button>
-        <button type="button" class="mob-card-base" data-mod="orcamento"><div class="mob-sq-base"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div><span>Orçamento</span></button>
+      <div class="mob-home-top"><button type="button" class="pc-avatar" data-action="ir-home"></button></div>
+      <div class="mob-grid-base">
+        <button type="button" class="mob-card-base" data-mod="vendas"><span>Vendas</span></button>
+        <button type="button" class="mob-card-base" data-mod="clientes"><span>Clientes</span></button>
+        <button type="button" class="mob-card-base" data-mod="produtos"><span>Produtos</span></button>
+        <button type="button" class="mob-card-base" data-mod="relatorios"><span>Relatórios</span></button>
       </div>
     </div>
-
     <img id="img-home-mob" class="art-overlay" alt="">
-    <button type="button" class="hotspot art-ctrl" data-mod="vendas" style="top:11.0%; left:6.4%; width:42.0%; height:16.8%;" title="Pedido de Vendas"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="clientes" style="top:11.0%; left:51.6%; width:42.0%; height:16.8%;" title="Clientes"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="produtos" style="top:30.6%; left:6.4%; width:42.0%; height:16.8%;" title="Produtos"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="relatorios" style="top:30.6%; left:51.6%; width:42.0%; height:16.8%;" title="Relatórios"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="ofertas" style="top:50.2%; left:6.4%; width:42.0%; height:16.8%;" title="Ofertas"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="entrada" style="top:50.2%; left:51.6%; width:42.0%; height:16.8%;" title="Nota de Entrada"></button>
-    <button type="button" class="hotspot art-ctrl" data-mod="destaques" style="top:69.9%; left:6.4%; width:42.0%; height:16.8%;" title="Destaques"></button>
-    <button type="button" class="hotspot art-ctrl" data-action="pagina-login" style="top:69.9%; left:51.6%; width:42.0%; height:16.8%;" title="Iniciar"></button>
-
-    <div class="mob-dock-scroll" id="mob-dock-scroll">
-      <button type="button" class="mob-dock-btn" data-action="pagina-login" title="Iniciar">
-        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
-        <span>Iniciar</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="vendas" title="Vendas">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 .97-.76L20 8H6"/></svg>
-        <span>Vendas</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="clientes" title="Clientes">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg>
-        <span>Clientes</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="produtos" title="Produtos">
-        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9M8 5.3l8 4.5"/></svg>
-        <span>Produtos</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="relatorios" title="Relatórios">
-        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M9 17v-3M12 17v-6M15 17v-8"/></svg>
-        <span>Relatórios</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="ofertas" title="Ofertas">
-        <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M8 15l6-6M8.5 9.5h.01M13.5 14.5h.01"/></svg>
-        <span>Ofertas</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="entrada" title="Entrada">
-        <svg viewBox="0 0 24 24"><path d="M16 8V4H5v16h11v-4M8 8h5M8 12h4M21 12h-7m0 0l3-3m-3 3l3 3"/></svg>
-        <span>Entrada</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="destaques" title="Destaques">
-        <svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3"/></svg>
-        <span>Destaques</span>
-      </button>
-      <button type="button" class="mob-dock-btn" data-mod="orcamento" title="Orçamento">
-        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
-        <span>Orçamento</span>
-      </button>
-    </div>
+    <button type="button" class="hotspot art-ctrl" data-mod="vendas" style="top:11.0%; left:6.4%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="clientes" style="top:11.0%; left:51.6%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="produtos" style="top:30.6%; left:6.4%; width:42.0%; height:16.8%;"></button>
+    <button type="button" class="hotspot art-ctrl" data-mod="relatorios" style="top:30.6%; left:51.6%; width:42.0%; height:16.8%;"></button>
   </section>
 </div>
 
@@ -756,16 +390,12 @@
 
 <script>
   (function() {
-    document.title = CONFIG_SISTEMA.nomeEmpresa;
-    document.getElementById("pc-brand-label").textContent = CONFIG_SISTEMA.nomeEmpresa;
-
-    function carregarImagemSegura(idImg, idScreen, caminho, aoCarregar) {
+    function carregarImagemSegura(idImg, idScreen, caminho) {
       const img = document.getElementById(idImg);
       const screen = document.getElementById(idScreen);
       img.onload = function() {
         img.style.display = "block";
         if (screen) screen.classList.add("has-art");
-        if (aoCarregar) aoCarregar();
       };
       img.onerror = function() {
         img.style.display = "none";
@@ -786,101 +416,12 @@
     }
 
     function detectarDispositivo() {
-      const isMob = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 820;
-      const eraMob = document.body.classList.contains("mode-mobile");
+      const isMob = window.innerWidth <= 820 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       document.body.classList.toggle("mode-mobile", isMob);
       document.body.classList.toggle("mode-pc", !isMob);
-
-      if (isMob && !eraMob) {
-        if (document.getElementById("pc-home-screen").classList.contains("active")) {
-          mostrarTela("mob-home-screen");
-        } else if (document.getElementById("pc-login-screen").classList.contains("active")) {
-          mostrarTela("mob-login-screen");
-        }
-      } else if (!isMob && eraMob) {
-        if (document.getElementById("mob-home-screen").classList.contains("active")) {
-          mostrarTela("pc-home-screen");
-        } else if (document.getElementById("mob-login-screen").classList.contains("active")) {
-          mostrarTela("pc-login-screen");
-        }
-      }
     }
     detectarDispositivo();
     window.addEventListener("resize", detectarDispositivo);
-
-    function atualizarRelogio() {
-      const agora = new Date();
-      document.getElementById("clock-time").textContent =
-        String(agora.getHours()).padStart(2, "0") + ":" + String(agora.getMinutes()).padStart(2, "0");
-      document.getElementById("clock-date").textContent = agora.toLocaleDateString("pt-BR", {
-        weekday: "long", day: "2-digit", month: "long"
-      });
-    }
-    atualizarRelogio();
-    setInterval(atualizarRelogio, 1000);
-
-    const mobLoginScreen = document.getElementById("mob-login-screen");
-    const mobUserInput = document.getElementById("mob-user-input");
-    const mobPassInput = document.getElementById("mob-pass-input");
-    const mobSaveBtn = document.getElementById("mob-save-btn");
-    const mobSaveBox = mobSaveBtn ? mobSaveBtn.querySelector(".mob-save-box") : null;
-    const mobTogglePass = document.getElementById("mob-toggle-pass");
-
-    const mobBaseUser = document.getElementById("mob-base-user");
-    const mobBasePass = document.getElementById("mob-base-pass");
-    const mobBaseSave = document.getElementById("mob-base-save");
-    const mobBaseEye = document.getElementById("mob-base-eye");
-
-    const pcPassInput = document.getElementById("pc-pass-input");
-    const pcTogglePass = document.getElementById("pc-toggle-pass");
-    const pcBasePass = document.getElementById("pc-base-pass");
-    const pcBaseEye = document.getElementById("pc-base-eye");
-
-    function atualizarVisualSalvarMob(ativo) {
-      if (mobSaveBtn && mobSaveBox) {
-        mobSaveBtn.classList.toggle("checked", ativo);
-        mobSaveBtn.setAttribute("aria-checked", ativo ? "true" : "false");
-        mobSaveBox.textContent = ativo ? "✓" : "";
-      }
-      if (mobBaseSave) mobBaseSave.checked = ativo;
-    }
-
-    function obterCredenciaisMobAtuais() {
-      const usaArte = mobLoginScreen && mobLoginScreen.classList.contains("has-art");
-      const user = usaArte ? (mobUserInput ? mobUserInput.value : "") : (mobBaseUser ? mobBaseUser.value : "");
-      const pass = usaArte ? (mobPassInput ? mobPassInput.value : "") : (mobBasePass ? mobBasePass.value : "");
-      const ativo = usaArte
-        ? Boolean(mobSaveBtn && mobSaveBtn.classList.contains("checked"))
-        : Boolean(mobBaseSave && mobBaseSave.checked);
-      return { user, pass, ativo };
-    }
-
-    function salvarCredenciaisMob() {
-      const { user, pass, ativo } = obterCredenciaisMobAtuais();
-      try {
-        if (ativo) {
-          localStorage.setItem("dade_mob_save", "1");
-          localStorage.setItem("dade_mob_user", user);
-          localStorage.setItem("dade_mob_pass", pass);
-        } else {
-          localStorage.removeItem("dade_mob_save");
-          localStorage.removeItem("dade_mob_user");
-          localStorage.removeItem("dade_mob_pass");
-        }
-      } catch (err) {}
-    }
-
-    try {
-      if (localStorage.getItem("dade_mob_save") === "1") {
-        const u = localStorage.getItem("dade_mob_user") || "";
-        const p = localStorage.getItem("dade_mob_pass") || "";
-        atualizarVisualSalvarMob(true);
-        if (mobUserInput) mobUserInput.value = u;
-        if (mobPassInput) mobPassInput.value = p;
-        if (mobBaseUser) mobBaseUser.value = u;
-        if (mobBasePass) mobBasePass.value = p;
-      }
-    } catch (err) {}
 
     const janelas = new Map();
     let trilha = [];
@@ -900,9 +441,9 @@
       janelas.forEach((j, id) => {
         if (!ordem.includes(id)) { j.remove(); janelas.delete(id); return; }
         const pos = ordem.indexOf(id);
-        j.style.zIndex = String(220 + pos * 5);
-        j.classList.toggle("oculta", naHome);
-        j.inert = naHome || id !== topo;
+        j.style.zIndex = String(200000 + pos * 10);
+        j.classList.toggle("oculta", id !== topo);
+        j.inert = id !== topo;
       });
     }
 
@@ -910,7 +451,6 @@
       const el = document.createElement("div");
       el.className = "janela";
       el.innerHTML = "<iframe></iframe>";
-
       const frame = el.querySelector("iframe");
       frame.title = mod.nome;
       frame.src = mod.arquivo;
@@ -921,247 +461,46 @@
     function abrirModulo(modId) {
       if (modId === "home") { iniciar(); return; }
       const mod = infoModulo(modId);
-      if (!mod || !mod.pronto) {
-        alert("O MÓDULO " + (mod ? mod.nome.toUpperCase() : "SOLICITADO") + " AINDA NÃO FOI INTEGRADO.");
-        return;
-      }
-      const topo = trilha[trilha.length - 1];
-      if (!naHome && topo && topo.id === modId) return;
-
-      if (naHome && janelas.has(modId)) {
-        trilha = trilha.filter(p => p.id !== modId);
-        trilha.push({ id: modId, daHome: !trilha.length });
-      } else {
-        if (!janelas.has(modId)) criarJanela(mod);
-        trilha.push({ id: modId, daHome: naHome });
-      }
+      if (!mod || !mod.pronto) { alert("MÓDULO AINDA NÃO INTEGRADO."); return; }
+      if (!janelas.has(modId)) criarJanela(mod);
+      trilha.push({ id: modId });
       naHome = false;
       desenhar();
     }
 
-    function voltar() {
-      const saiu = trilha.pop();
-      if (!saiu) return;
-      naHome = saiu.daHome || !trilha.length;
-      desenhar();
-      if (naHome) mostrarHome();
-    }
-
     function iniciar() {
-      if (naHome || trilha.length <= 1) { irParaHome(); return; }
-      voltar();
-    }
-
-    function mostrarHome() {
+      trilha = [];
+      naHome = true;
+      desenhar();
       const isMob = document.body.classList.contains("mode-mobile");
       mostrarTela(isMob ? "mob-home-screen" : "pc-home-screen");
     }
 
-    function irParaHome() {
-      naHome = true;
-      if (document.body.classList.contains("mode-mobile")) salvarCredenciaisMob();
-      mostrarHome();
-      desenhar();
-    }
+    function irParaHome() { iniciar(); }
 
-    function fecharTudoEIrHome() {
-      trilha = [];
-      irParaHome();
-    }
-
-    function voltarParaLogin() {
-      trilha = [];
+    function entrarSistema() {
       naHome = true;
-      desenhar();
       const isMob = document.body.classList.contains("mode-mobile");
-      mostrarTela(isMob ? "mob-login-screen" : "pc-login-screen");
+      mostrarTela(isMob ? "mob-home-screen" : "pc-home-screen");
     }
 
-    function resolverDestinoNav(raw) {
-      const k = String(raw || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
-      const mapa = {
-        "INICIO": "home", "INICIAR": "home", "HOME": "home",
-        "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas", "PEDIDO DE VENDAS": "vendas", "VENDAS": "vendas",
-        "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
-        "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento",
-        "NOTA DE ENTRADA": "entrada", "OFERTAS": "ofertas", "DESTAQUES": "destaques"
-      };
-      return mapa[k] || "";
+    function vincular(el, cb) {
+      el.addEventListener("click", e => { e.preventDefault(); cb(); });
     }
 
-    window.addEventListener("message", e => {
-      if (!e.data || typeof e.data.tituloImpressao !== "string") return;
-      if ([...janelas.values()].some(el => el.querySelector("iframe").contentWindow === e.source)) {
-        document.title = e.data.tituloImpressao || CONFIG_SISTEMA.nomeEmpresa;
-      }
+    document.querySelectorAll("[data-action='entrar-pc'], [data-action='entrar-mob']").forEach(b => vincular(b, entrarSistema));
+    document.querySelectorAll("[data-action='ir-home']").forEach(b => vincular(b, irParaHome));
+    document.querySelectorAll("[data-mod]").forEach(b => {
+      const modId = b.getAttribute("data-mod");
+      vincular(b, () => abrirModulo(modId));
     });
 
-    window.addEventListener("message", e => {
-      if (!e.data || typeof e.data.dadeNav !== "string") return;
-      const origem = [...janelas.values()].some(el => el.querySelector("iframe").contentWindow === e.source);
-      if (!origem) return;
-      const destino = resolverDestinoNav(e.data.dadeNav);
-      if (destino) abrirModulo(destino);
-    });
-
-    function aoTeclar(e) {
-      if (e.key === "Escape" && !e.defaultPrevented && !naHome) voltar();
-    }
-    document.addEventListener("keydown", aoTeclar);
-
-    function vincularEventos(el, callback) {
-      let tocou = false;
-      let startX = 0;
-      let startY = 0;
-      let arrastou = false;
-
-      el.addEventListener("touchstart", function(e) {
-        if (e.touches && e.touches[0]) {
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-        }
-        arrastou = false;
-      }, { passive: true });
-
-      el.addEventListener("touchmove", function(e) {
-        if (e.touches && e.touches[0]) {
-          const dx = Math.abs(e.touches[0].clientX - startX);
-          const dy = Math.abs(e.touches[0].clientY - startY);
-          if (dx > 10 || dy > 10) arrastou = true;
-        }
-      }, { passive: true });
-
-      el.addEventListener("touchend", function(e) {
-        if (arrastou) {
-          setTimeout(function() { arrastou = false; }, 350);
-          return;
-        }
-        e.preventDefault();
-        tocou = true;
-        callback();
-      }, { passive: false });
-
-      el.addEventListener("click", function() {
-        if (arrastou) return;
-        if (tocou) { tocou = false; return; }
-        callback();
-      });
-    }
-
-    if (mobSaveBtn) {
-      vincularEventos(mobSaveBtn, function() {
-        const novoEstado = !mobSaveBtn.classList.contains("checked");
-        atualizarVisualSalvarMob(novoEstado);
-        salvarCredenciaisMob();
-      });
-    }
-
-    if (mobBaseSave) {
-      mobBaseSave.addEventListener("change", function() {
-        atualizarVisualSalvarMob(mobBaseSave.checked);
-        salvarCredenciaisMob();
-      });
-    }
-
-    if (mobTogglePass && mobPassInput) {
-      vincularEventos(mobTogglePass, function() {
-        mobPassInput.type = mobPassInput.type === "password" ? "text" : "password";
-      });
-    }
-
-    if (mobBaseEye && mobBasePass) {
-      vincularEventos(mobBaseEye, function() {
-        mobBasePass.type = mobBasePass.type === "password" ? "text" : "password";
-      });
-    }
-
-    function alternarOlhoSenhaPC(input, btn) {
-      const mostrar = input.type === "password";
-      input.type = mostrar ? "text" : "password";
-      btn.innerHTML = mostrar
-        ? '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.35"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-        : '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-    }
-
-    if (pcTogglePass && pcPassInput) {
-      vincularEventos(pcTogglePass, function() {
-        alternarOlhoSenhaPC(pcPassInput, pcTogglePass);
-      });
-    }
-
-    if (pcBaseEye && pcBasePass) {
-      vincularEventos(pcBaseEye, function() {
-        alternarOlhoSenhaPC(pcBasePass, pcBaseEye);
-      });
-    }
-
-    document.querySelectorAll(".pc-base-input, .pc-login-input, .mob-base-input, .mob-login-input").forEach(input => {
-      input.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          irParaHome();
-        }
-      });
-    });
-
-    document.querySelectorAll("[data-action='entrar-pc'], [data-action='entrar-mob']").forEach(btn => {
-      vincularEventos(btn, irParaHome);
-    });
-
-    document.querySelectorAll("[data-action='ir-home']").forEach(btn => {
-      vincularEventos(btn, irParaHome);
-    });
-
-    document.querySelectorAll("[data-action='voltar-login']").forEach(btn => {
-      vincularEventos(btn, voltarParaLogin);
-    });
-
-    document.querySelectorAll("[data-mod]").forEach(btn => {
-      const modId = btn.getAttribute("data-mod");
-      vincularEventos(btn, () => abrirModulo(modId));
-    });
-
-    (function() {
-      const barra = document.getElementById("mob-dock-scroll");
-      let inicioX = null, rolagem = 0, arrastou = false;
-      barra.addEventListener("wheel", e => {
-        e.preventDefault();
-        barra.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      }, { passive: false });
-      barra.addEventListener("mousedown", e => {
-        inicioX = e.clientX; rolagem = barra.scrollLeft; arrastou = false; e.preventDefault();
-      });
-      window.addEventListener("mousemove", e => {
-        if (inicioX === null) return;
-        if (Math.abs(e.clientX - inicioX) > 6) arrastou = true;
-        if (arrastou) barra.scrollLeft = rolagem - (e.clientX - inicioX);
-      });
-      window.addEventListener("mouseup", () => { inicioX = null; });
-      barra.addEventListener("click", e => {
-        if (arrastou) { e.stopPropagation(); e.preventDefault(); arrastou = false; }
-      }, true);
-    })();
-
-    document.querySelectorAll("[data-action='pagina-login']").forEach(btn => {
-      vincularEventos(btn, () => {
-        naHome = true;
-        desenhar();
-        mostrarTela(document.body.classList.contains("mode-mobile") ? "mob-login-screen" : "pc-home-screen");
-      });
-    });
-
-    window.irParaHome = iniciar;
+    window.irParaHome = irParaHome;
     window.abrirPorCimaVisualizacao = abrirModulo;
-    window.abrirModulo = abrirModulo;
-    window.fecharTudoEIrHome = fecharTudoEIrHome;
 
     const modParam = new URLSearchParams(window.location.search).get("mod");
-    if (modParam) {
-      irParaHome();
-      abrirModulo(modParam);
-    } else if (window.location.hash === "#home") {
-      irParaHome();
-    }
+    if (modParam) abrirModulo(modParam);
+    else mostrarTela(document.body.classList.contains("mode-mobile") ? "mob-login-screen" : "pc-login-screen");
   })();
 </script>
 </body>
