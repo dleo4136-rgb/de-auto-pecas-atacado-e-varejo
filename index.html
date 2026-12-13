@@ -302,6 +302,10 @@
     box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
   }
   .mob-dock-scroll::-webkit-scrollbar { display: none; }
+  /* COM O DESENHO CARREGADO: a faixa cobre também a barra inferior do desenho original (começa em ~88% da altura),
+     para que só apareçam os botões reais. Os botões mantêm o mesmo tamanho (66px). */
+  #mob-home-screen.has-art .mob-dock-scroll { height: max(78px, 12.5%); }
+  #mob-home-screen.has-art .mob-dock-btn { height: 66px; }
   .mob-dock-btn {
     min-width: 72px;
     height: 100%;
