@@ -191,7 +191,9 @@
     .app-topbar, .app-shell, .overlay { display: none !important; }
     #area-impressao { display: block !important; width: 100%; padding: 12mm 14mm; font-family: 'Segoe UI', Arial, sans-serif; color: #062147; }
     .print-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #062147; padding-bottom: 8px; margin-bottom: 8px; }
-    .print-logo { max-width: 140px; max-height: 75px; object-fit: contain; }
+    .print-brand { display: flex; align-items: center; gap: 10px; }
+    .print-brand h2 { font-size: 10px; font-weight: 600; letter-spacing: 0.2px; margin: 0; line-height: 1.2; }
+    .print-logo { max-width: 64px; max-height: 52px; object-fit: contain; flex-shrink: 0; }
     .print-aviso { border: 1px solid #062147; background: #f8fafc !important; padding: 6px 8px; text-align: center; font-size: 10px; font-weight: 800; line-height: 1.4; margin-bottom: 8px; }
     .print-box { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
     .print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; font-size: 11px; }
@@ -1134,7 +1136,7 @@
     const itens = (p.itens || []).map(it => `<tr><td><strong>${it.codigo}</strong></td><td>${it.descricao}</td><td>${it.marca}</td><td>${it.qtd}</td><td>R$ ${fmtMoeda(it.unitario)}</td><td><strong>R$ ${fmtMoeda((it.qtd||0)*(it.unitario||0))}</strong></td></tr>`).join("");
     const parcs = (p.parcelas || []).map((par, i) => `<tr><td>${i + 1}</td><td>${fmtDataBR(par.vencimento)}</td><td>R$ ${fmtMoeda(par.valor)}</td><td>${p.pagamento||'À VISTA'}</td></tr>`).join("");
     document.getElementById("area-impressao").innerHTML = `
-      <div class="print-header"><div><h2>${LOJA_NOME}</h2></div><div style="text-align:right;"><div>PEDIDO Nº ${p.codigo}</div><div>${fmtDataBR(p.data)}</div></div></div>
+      <div class="print-header"><div class="print-brand">${logoLoja ? `<img class="print-logo" src="${logoLoja}" alt="LOGO" decoding="sync">` : ""}<h2>${LOJA_NOME}</h2></div><div style="text-align:right;"><div>PEDIDO Nº ${p.codigo}</div><div>${fmtDataBR(p.data)}</div></div></div>
       <div class="print-aviso">NÃO É DOCUMENTO FISCAL - EXIJA SUA NOTA</div>
       <div class="print-box"><div><strong>CLIENTE:</strong> ${p.clienteNome} | <strong>DOC:</strong> ${p.clienteDoc}</div><div><strong>ENDEREÇO:</strong> ${p.clienteEnd} - ${p.clienteCidade}</div></div>
       <table class="print-table"><thead><tr><th>CÓD.</th><th>DESCRIÇÃO</th><th>MARCA</th><th>QTD.</th><th>UNIT.</th><th>SUBTOTAL</th></tr></thead><tbody>${itens}</tbody></table>
