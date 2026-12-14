@@ -638,6 +638,15 @@
 
   let pedidos = lerStorageJSON("dade_pedidos_v3") || [];
   let logoLoja = lerStorageTexto("dade_loja_logo");
+  // LOGO DA PASTA (usada na impressão quando o aparelho não tem logo escolhida): logo.png, senão icone-app.png
+  let logoArquivo = "";
+  (function procurarLogoArquivo(lista) {
+    if (!lista.length) return;
+    const im = new Image();
+    im.onload = function() { logoArquivo = lista[0]; };
+    im.onerror = function() { procurarLogoArquivo(lista.slice(1)); };
+    im.src = lista[0];
+  })(["logo.png", "icone-app.png"]);
   let idxAtual = -1;
   let itensForm = [];
   let parcelasForm = [];
@@ -1136,7 +1145,7 @@
     const itens = (p.itens || []).map(it => `<tr><td><strong>${it.codigo}</strong></td><td>${it.descricao}</td><td>${it.marca}</td><td>${it.qtd}</td><td>R$ ${fmtMoeda(it.unitario)}</td><td><strong>R$ ${fmtMoeda((it.qtd||0)*(it.unitario||0))}</strong></td></tr>`).join("");
     const parcs = (p.parcelas || []).map((par, i) => `<tr><td>${i + 1}</td><td>${fmtDataBR(par.vencimento)}</td><td>R$ ${fmtMoeda(par.valor)}</td><td>${p.pagamento||'À VISTA'}</td></tr>`).join("");
     document.getElementById("area-impressao").innerHTML = `
-      <div class="print-header"><div class="print-brand">${logoLoja ? `<img class="print-logo" src="${logoLoja}" alt="LOGO" decoding="sync">` : ""}<h2>${LOJA_NOME}</h2></div><div style="text-align:right;"><div>PEDIDO Nº ${p.codigo}</div><div>${fmtDataBR(p.data)}</div></div></div>
+      <div class="print-header"><div class="print-brand">${(logoLoja || logoArquivo) ? `<img class="print-logo" src="${logoLoja || logoArquivo}" alt="LOGO" decoding="sync">` : ""}<h2>${LOJA_NOME}</h2></div><div style="text-align:right;"><div>PEDIDO Nº ${p.codigo}</div><div>${fmtDataBR(p.data)}</div></div></div>
       <div class="print-aviso">NÃO É DOCUMENTO FISCAL - EXIJA SUA NOTA</div>
       <div class="print-box"><div><strong>CLIENTE:</strong> ${p.clienteNome} | <strong>DOC:</strong> ${p.clienteDoc}</div><div><strong>ENDEREÇO:</strong> ${p.clienteEnd} - ${p.clienteCidade}</div></div>
       <table class="print-table"><thead><tr><th>CÓD.</th><th>DESCRIÇÃO</th><th>MARCA</th><th>QTD.</th><th>UNIT.</th><th>SUBTOTAL</th></tr></thead><tbody>${itens}</tbody></table>
@@ -1146,7 +1155,14 @@
     `;
   }
 
-  function imprimirPedido() { if (idxAtual >= 0 && pedidos[idxAtual]) { montarFolhaImpressao(pedidos[idxAtual]); setTimeout(() => window.print(), 100); } }
+  function imprimirPedido() {
+    if (idxAtual >= 0 && pedidos[idxAtual]) {
+      montarFolhaImpressao(pedidos[idxAtual]);
+      const imgs = Array.from(document.querySelectorAll("#area-impressao img"));
+      const prontas = Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener("load", r); im.addEventListener("error", r); })));
+      Promise.race([prontas, new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(() => window.print(), 100));
+    }
+  }
   function salvarPedidoPDF() { imprimirPedido(); }
   function fecharModal() { fecharAutocompleteClientes(); document.getElementById("modal-ped").classList.remove("open"); }
 
