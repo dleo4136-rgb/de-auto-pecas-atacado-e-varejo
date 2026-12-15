@@ -33,7 +33,6 @@
     --border: #d0d7e2;
     --border-light: #e4e9f0;
     --red: #b91c1c;
-    --green: #16a34a;
   }
 
   * {
@@ -526,7 +525,7 @@
     border-top: 1px solid var(--border);
     padding: 10px 18px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: 14px;
     flex-shrink: 0;
@@ -1079,7 +1078,6 @@
   <!-- BEIRADA SUPERIOR FINA AZUL-MARINHO -->
   <header class="app-topbar">
     <span>DE AUTO PEÇAS ATACADO E VAREJO</span>
-    <button type="button" class="btn btn-sm" style="background:var(--navy-soft); color:#fff; border:none; height:24px; font-size:10px;" onclick="abrirPainelGerenciarPromos()">GERENCIAR AVISOS / PROMOÇÕES</button>
   </header>
 
   <div class="app-shell">
@@ -1324,20 +1322,6 @@
                         <label>PREÇO ATACADO (R$)</label>
                         <input type="text" inputmode="decimal" id="f-ata" autocomplete="off">
                       </div>
-
-                      <!-- NOVOS CAMPOS PARA PROMOÇÃO NO CATÁLOGO DO CLIENTE -->
-                      <div class="field" style="grid-column:1/-1; background:#fdf2f2; padding:10px; border-radius:6px; border:1px solid #fca5a5;">
-                        <label style="color:#b91c1c; font-weight:700;">PROMOÇÃO PARA O CATÁLOGO DO CLIENTE</label>
-                        <div style="display:flex; gap:12px; margin-top:6px; align-items:center;">
-                          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
-                            <input type="checkbox" id="f-promocao" style="width:16px; height:16px;"> COLOCAR EM PROMOÇÃO
-                          </label>
-                          <div style="flex:1;">
-                            <input type="text" inputmode="decimal" id="f-preco-promo" placeholder="PREÇO PROMOCIONAL (R$)" autocomplete="off">
-                          </div>
-                        </div>
-                      </div>
-
                     </div>
                   </div>
                 </div>
@@ -1442,29 +1426,8 @@
     </div>
   </div>
 
-  <!-- MODAL GERENCIAR AVISOS E PROMOÇÕES PARA O CLIENTE -->
-  <div class="overlay" id="modal-gerenciar-promos" onclick="if(event.target===this) fecharPainelGerenciarPromos()">
-    <div class="card-modal compact">
-      <div class="card-head">
-        <h2>GERENCIAR AVISOS E PROMOÇÕES DO CATÁLOGO</h2>
-        <button type="button" class="btn-head-close" onclick="fecharPainelGerenciarPromos()">FECHAR</button>
-      </div>
-      <div class="card-body compact-body">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Adicione avisos ou ofertas que aparecerão no sininho de notificações do catálogo dos seus clientes.</div>
-        
-        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-          <input type="text" id="novo-aviso-titulo" placeholder="TÍTULO DO AVISO / PROMOÇÃO" style="width:100%; height:36px; padding:0 10px; border:1px solid var(--border); border-radius:6px; font-size:12px;">
-          <textarea id="novo-aviso-desc" placeholder="DESCRIÇÃO DETALHADA DA OFERTA OU AVISO..." style="width:100%; height:70px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font-size:12px; resize:none;"></textarea>
-          <button type="button" class="btn btn-primary" onclick="adicionarNovoAvisoSistema()">ADICIONAR AVISO / OFERTA</button>
-        </div>
-
-        <div style="font-weight:700; font-size:12px; margin-bottom:6px; color:var(--navy);">AVISOS ATIVOS NO CATÁLOGO:</div>
-        <div id="lista-avisos-gerenciar" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-    </div>
-  </div>
-
 <script>
+  // =================== CONEXÃO SUPABASE ===================
   const SUPABASE_URL = "https://mrbjwjpbbcnmlfcpzzyj.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_l7zaSZjUVdsryraEUTD_tg_djwjE57Y";
   const _supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -1473,23 +1436,137 @@
   const SVG_CAM_SM = '<svg class="ico" viewBox="0 0 24 24" style="color:#94a3b8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   const SVG_CAM_LG = '<svg class="ico-lg" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
+  const PRODUTOS_TESTE = [
+    {
+      codigo: "129P8S220H",
+      descricao: "SENSOR DE DESGASTE PASTILHA DE FREIO ASTRA / VECTRA",
+      marca: "TSA",
+      estoque: 11,
+      locacao: "RUA A - PRAT. 01",
+      custo: 28.60,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 42.90,
+      atacado: 33.50,
+      similares: ["PD2192", "SYL1196", "90538941"],
+      ncm: "8536.50.90", cest: "", cfop: "5102", cst: "102", origem: "0 - NACIONAL", ean: "UN",
+      foto: ""
+    },
+    {
+      codigo: "PD2192",
+      descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX 1.0 / 1.4 2013 A 2019",
+      marca: "FRAS-LE",
+      estoque: 14,
+      locacao: "RUA A - PRAT. 02",
+      custo: 79.66,
+      porcentagem: "0,67",
+      modoPorcentagem: "contabil",
+      varejo: 118.90,
+      atacado: 94.50,
+      similares: ["SYL1196", "HQJ-2192", "129P8S220H"],
+      ncm: "8708.30.19", cest: "01.005.00", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "SYL1196",
+      descricao: "JOGO PASTILHA DE FREIO DIANTEIRA ONIX / PRISMA / COBALT",
+      marca: "SYL",
+      estoque: 8,
+      locacao: "RUA A - PRAT. 03",
+      custo: 58.80,
+      porcentagem: "0,60",
+      modoPorcentagem: "contabil",
+      varejo: 98.00,
+      atacado: 79.00,
+      similares: ["PD2192", "HQJ-2192"],
+      ncm: "8708.30.19", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "HQJ-2192",
+      descricao: "PASTILHA DE FREIO DIANTEIRA LINHA ORIGINAL GM ONIX / PRISMA",
+      marca: "JURID",
+      estoque: 5,
+      locacao: "RUA A - PRAT. 04",
+      custo: 83.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 124.50,
+      atacado: 99.00,
+      similares: ["PD2192", "SYL1196"],
+      ncm: "8708.30.19", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "JG",
+      foto: ""
+    },
+    {
+      codigo: "VKBA 3600",
+      descricao: "KIT ROLAMENTO DE RODA DIANTEIRO PALIO / UNO MILLE / STRADA",
+      marca: "SKF",
+      estoque: 3,
+      locacao: "RUA B - PRAT. 05",
+      custo: 59.63,
+      porcentagem: "0,67",
+      modoPorcentagem: "contabil",
+      varejo: 89.00,
+      atacado: 71.00,
+      similares: ["LPL-4410", "IRB-18040"],
+      ncm: "8482.10.10", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "KIT",
+      foto: ""
+    },
+    {
+      codigo: "KTB254",
+      descricao: "KIT CORREIA DENTADA + TENSOR GOL G5 / G6 / FOX / SPACEFOX",
+      marca: "DAYCO",
+      estoque: 9,
+      locacao: "RUA C - PRAT. 01",
+      custo: 110.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 165.00,
+      atacado: 134.00,
+      similares: ["CT874K1", "KS102"],
+      ncm: "4010.35.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "KIT",
+      foto: ""
+    },
+    {
+      codigo: "12151",
+      descricao: "CAVALETE / TUBO DISTRIBUIDOR DE ÁGUA ONIX / PRISMA / COBALT",
+      marca: "VISCONDE",
+      estoque: 6,
+      locacao: "RUA A - PRAT. 06",
+      custo: 44.40,
+      porcentagem: "0,60",
+      modoPorcentagem: "contabil",
+      varejo: 74.00,
+      atacado: 58.00,
+      similares: ["VC-151", "MG-113"],
+      ncm: "8708.91.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "PC",
+      foto: ""
+    },
+    {
+      codigo: "WO120",
+      descricao: "FILTRO DE ÓLEO MOTOR GM / FIAT 1.0 1.4 1.8",
+      marca: "WEGA",
+      estoque: 18,
+      locacao: "RUA D - PRAT. 02",
+      custo: 16.00,
+      porcentagem: "50",
+      modoPorcentagem: "tradicional",
+      varejo: 24.00,
+      atacado: 19.50,
+      similares: [],
+      ncm: "8421.23.00", cest: "", cfop: "5405", cst: "500", origem: "0 - NACIONAL", ean: "PC",
+      foto: ""
+    }
+  ];
+
   let produtos = [];
   try {
-    produtos = JSON.parse(localStorage.getItem("dade_prod_simples_v4")) || [];
+    produtos = JSON.parse(localStorage.getItem("dade_prod_simples_v4")) || PRODUTOS_TESTE;
   } catch (e) {
-    produtos = [];
+    produtos = PRODUTOS_TESTE;
   }
 
-  let avisosSistema = [];
-  try {
-    avisosSistema = JSON.parse(localStorage.getItem("dade_avisos_v1")) || [
-      { id: 1, titulo: "SUPER DESCONTO EM PASTILHAS!", desc: "Toda linha de pastilhas de freio com preço especial no varejo hoje!" },
-      { id: 2, titulo: "FRETE GRÁTIS", desc: "Pedidos acima de R$ 300,00 tem entrega grátis na região." }
-    ];
-  } catch(e) {
-    avisosSistema = [];
-  }
-
+  // Sincroniza e envia dados locais automaticamente para o Supabase
   async function carregarDoSupabase() {
     if (!_supabase) return;
     try {
@@ -1513,12 +1590,14 @@
           cst: d.cst || "",
           origem: d.origem || "",
           ean: d.ean || "UN",
-          foto: d.foto || "",
-          promocao: d.promocao || false,
-          precoPromocao: Number(d.preco_promocao) || 0
+          foto: d.foto || ""
         }));
         salvarLocal(false);
         renderLista();
+      } else if (produtos.length > 0) {
+        for (let p of produtos) {
+          await sincronizarProdutoSupabase(p);
+        }
       }
     } catch (err) {
       console.warn("Uso local ativo:", err);
@@ -1539,7 +1618,6 @@
   function salvarLocal(gravarSupabase = true) {
     try {
       localStorage.setItem("dade_prod_simples_v4", JSON.stringify(produtos));
-      localStorage.setItem("dade_avisos_v1", JSON.stringify(avisosSistema));
     } catch (e) {
       console.warn("Armazenamento local cheio.");
     }
@@ -1566,9 +1644,7 @@
         cst: prod.cst,
         origem: prod.origem,
         ean: prod.ean,
-        foto: prod.foto,
-        promocao: prod.promocao,
-        preco_promocao: prod.precoPromocao
+        foto: prod.foto
       };
       await _supabase.from('produtos').upsert(payload, { onConflict: 'codigo' });
     } catch (err) {
@@ -1585,6 +1661,7 @@
     }
   }
 
+  // COMPRESSÃO E UPLOAD PARA O SUPABASE STORAGE (BUCKET: fotos-pecas)
   function processarEEnviarImagem(file, callback) {
     if (!file) return;
     const reader = new FileReader();
@@ -1617,12 +1694,18 @@
                 contentType: 'image/jpeg',
                 upsert: true
               });
-              if (error) return;
+              if (error) {
+                console.error("Erro no Storage do Supabase:", error);
+                alert("Erro ao enviar foto para o Supabase Storage. Verifique se o bucket 'fotos-pecas' está criado e público.");
+                return;
+              }
               const { data: pubData } = db.storage.from('fotos-pecas').getPublicUrl(fileName);
               if (pubData && pubData.publicUrl) {
                 callback(pubData.publicUrl);
               }
-            } catch (err) {}
+            } catch (err) {
+              console.error("Exceção ao enviar imagem:", err);
+            }
           }
         }, 'image/jpeg', 0.75);
       };
@@ -1631,6 +1714,7 @@
     reader.readAsDataURL(file);
   }
 
+  // CAPTURA DE CTRL + V NA TELA DO FORMULÁRIO
   document.addEventListener('paste', (e) => {
     const modalForm = document.getElementById('tela-form');
     if (!modalForm || modalForm.style.display === 'none') return;
@@ -1775,17 +1859,29 @@
     }
 
     let vendaCalc = 0;
+
     if (modoPercAtual === "contabil") {
-      let fator = (valPerc > 0 && valPerc < 1) ? valPerc : (1 - (valPerc / 100));
+      let fator = 0;
+      if (valPerc > 0 && valPerc < 1) {
+        fator = valPerc;
+      } else if (valPerc >= 1 && valPerc < 100) {
+        fator = 1 - (valPerc / 100);
+      } else {
+        hint.classList.add("show", "erro");
+        hint.textContent = "NO MÉTODO CONTÁBIL, INFORME FATOR MENOR QUE 1 (EX: 0,67 OU 0,60) OU MARGEM MENOR QUE 100%.";
+        return;
+      }
+
       vendaCalc = +(custo / fator).toFixed(2);
+      const margemVenda = ((1 - fator) * 100).toFixed(1).replace(".", ",");
       document.getElementById("f-var").value = fmtMoeda(vendaCalc);
       hint.classList.add("show");
-      hint.innerHTML = `CONTÁBIL: <strong>R$ ${fmtMoeda(vendaCalc)}</strong>`;
+      hint.innerHTML = `CONTÁBIL: R$ ${fmtMoeda(custo)} ÷ ${fator.toFixed(2).replace(".", ",")} = <strong>R$ ${fmtMoeda(vendaCalc)}</strong> (MARGEM ${margemVenda}% SOBRE VENDA)`;
     } else {
       vendaCalc = +(custo * (1 + valPerc / 100)).toFixed(2);
       document.getElementById("f-var").value = fmtMoeda(vendaCalc);
       hint.classList.add("show");
-      hint.innerHTML = `TRADICIONAL: <strong>R$ ${fmtMoeda(vendaCalc)}</strong>`;
+      hint.innerHTML = `TRADICIONAL: R$ ${fmtMoeda(custo)} + ${valPerc.toString().replace(".", ",")}% = <strong>R$ ${fmtMoeda(vendaCalc)}</strong>`;
     }
   }
 
@@ -1793,11 +1889,21 @@
     const custo = parsePreco(document.getElementById("f-custo").value);
     const venda = parsePreco(document.getElementById("f-var").value);
     const hint = document.getElementById("calc-hint");
+    hint.classList.remove("erro");
+
     if (custo > 0 && venda > 0) {
-      const perc = ((venda / custo) - 1) * 100;
-      document.getElementById("f-perc").value = perc.toFixed(2).replace(".", ",");
-      hint.classList.add("show");
-      hint.innerHTML = `REVERSO: +${perc.toFixed(2).replace(".", ",")}%`;
+      if (modoPercAtual === "contabil") {
+        const fator = custo / venda;
+        document.getElementById("f-perc").value = fator.toFixed(2).replace(".", ",");
+        const margem = (1 - fator) * 100;
+        hint.classList.add("show");
+        hint.innerHTML = `CONTÁBIL (REVERSO): R$ ${fmtMoeda(custo)} ÷ ${fator.toFixed(2).replace(".", ",")} = <strong>R$ ${fmtMoeda(venda)}</strong> (MARGEM ${margem.toFixed(1).replace(".", ",")}%)`;
+      } else {
+        const perc = ((venda / custo) - 1) * 100;
+        document.getElementById("f-perc").value = perc.toFixed(2).replace(".", ",");
+        hint.classList.add("show");
+        hint.innerHTML = `TRADICIONAL (REVERSO): R$ ${fmtMoeda(custo)} + ${perc.toFixed(2).replace(".", ",")}% = <strong>R$ ${fmtMoeda(venda)}</strong>`;
+      }
     }
   }
 
@@ -1806,53 +1912,6 @@
     document.getElementById("btn-fiscal-sim").classList.toggle("active", manual);
     document.getElementById("btn-fiscal-nao").classList.toggle("active", !manual);
     document.getElementById("painel-fiscal-manual").style.display = manual ? "grid" : "none";
-  }
-
-  function abrirPainelGerenciarPromos() {
-    renderListaAvisosGerenciar();
-    document.getElementById("modal-gerenciar-promos").classList.add("open");
-  }
-
-  function fecharPainelGerenciarPromos() {
-    document.getElementById("modal-gerenciar-promos").classList.remove("open");
-  }
-
-  function adicionarNovoAvisoSistema() {
-    const tit = document.getElementById("novo-aviso-titulo").value.trim().toUpperCase();
-    const desc = document.getElementById("novo-aviso-desc").value.trim().toUpperCase();
-    if (!tit || !desc) {
-      alert("PREENCHA O TÍTULO E A DESCRIÇÃO DO AVISO.");
-      return;
-    }
-    avisosSistema.unshift({ id: Date.now(), titulo: tit, desc: desc });
-    salvarLocal();
-    document.getElementById("novo-aviso-titulo").value = "";
-    document.getElementById("novo-aviso-desc").value = "";
-    renderListaAvisosGerenciar();
-    alert("AVISO ADICIONADO COM SUCESSO!");
-  }
-
-  function removerAvisoSistema(id) {
-    avisosSistema = avisosSistema.filter(a => a.id !== id);
-    salvarLocal();
-    renderListaAvisosGerenciar();
-  }
-
-  function renderListaAvisosGerenciar() {
-    const box = document.getElementById("lista-avisos-gerenciar");
-    if (!avisosSistema.length) {
-      box.innerHTML = `<div style="font-size:11.5px; color:var(--muted); text-align:center; padding:10px;">NENHUM AVISO CADASTRADO.</div>`;
-      return;
-    }
-    box.innerHTML = avisosSistema.map(a => `
-      <div style="background:var(--surface); border:1px solid var(--border-light); padding:10px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <div>
-          <div style="font-weight:700; font-size:11.5px; color:var(--navy);">${a.titulo}</div>
-          <div style="font-size:11px; color:var(--text-sec);">${a.desc}</div>
-        </div>
-        <button type="button" class="btn btn-sm btn-danger-text" onclick="removerAvisoSistema(${a.id})">EXCLUIR</button>
-      </div>
-    `).join("");
   }
 
   function aoPesquisar() {
@@ -1864,7 +1923,9 @@
   function limparBusca() {
     filtroExato = null;
     document.getElementById("btn-todos").classList.remove("show");
-    document.getElementById("busca").value = "";
+    const inp = document.getElementById("busca");
+    inp.value = "";
+    inp.focus();
     renderLista();
   }
 
@@ -1886,18 +1947,69 @@
     const buscaNorm = norm(buscaRaw).trim();
     const termos = buscaNorm.split(/\s+/).filter(Boolean);
 
+    if (filtroExato) {
+      const exNorm = norm(filtroExato);
+      const principal = produtos.find(p => norm(p.codigo) === exNorm);
+      const simsDoPrincipal = new Set((principal?.similares || []).map(s => norm(s)));
+
+      return produtos
+        .map((p, i) => ({ ...p, _i: i, _ehSimilar: norm(p.codigo) !== exNorm }))
+        .filter(p => {
+          const c = norm(p.codigo);
+          return c === exNorm || simsDoPrincipal.has(c) || (p.similares || []).some(s => norm(s) === exNorm);
+        })
+        .sort((a, b) => (norm(a.codigo) === exNorm ? -1 : norm(b.codigo) === exNorm ? 1 : a._i - b._i));
+    }
+
     if (!termos.length) {
       return produtos.map((p, i) => ({ ...p, _i: i, _ehSimilar: false }));
     }
 
-    return produtos.map((p, i) => ({ ...p, _i: i })).filter(p => {
-      const tudo = `${norm(p.codigo)} ${norm(p.descricao)} ${norm(p.marca)}`;
-      return termos.every(t => tudo.includes(t));
+    const pontuados = new Map();
+    const codigosRelacionados = new Set();
+
+    produtos.forEach((p, i) => {
+      const cod = norm(p.codigo);
+      const desc = norm(p.descricao);
+      const marca = norm(p.marca);
+      const sims = (p.similares || []).map(s => norm(s));
+      const tudoDireto = `${cod} ${desc} ${marca}`;
+      const tudoComSim = `${tudoDireto} ${sims.join(" ")}`;
+
+      let rank = 99;
+      if (cod === buscaNorm) {
+        rank = 1;
+      } else if (cod.includes(buscaNorm) && termos.length === 1) {
+        rank = 2;
+      } else if (termos.every(t => tudoDireto.includes(t))) {
+        rank = 3;
+      } else if (termos.every(t => tudoComSim.includes(t))) {
+        rank = 4;
+      }
+
+      if (rank < 99) {
+        pontuados.set(i, { ...p, _i: i, _rank: rank, _ehSimilar: rank === 4 });
+        if (rank <= 3) {
+          sims.forEach(s => codigosRelacionados.add(s));
+        }
+      }
+    });
+
+    produtos.forEach((p, i) => {
+      if (!pontuados.has(i) && codigosRelacionados.has(norm(p.codigo))) {
+        pontuados.set(i, { ...p, _i: i, _rank: 5, _ehSimilar: true });
+      }
+    });
+
+    return Array.from(pontuados.values()).sort((a, b) => {
+      if (a._rank !== b._rank) return a._rank - b._rank;
+      return a._i - b._i;
     });
   }
 
   function renderLista() {
     const filtrados = obterListaFiltrada();
+
     document.getElementById("lbl-total").textContent = `${filtrados.length} DE ${produtos.length} PRODUTOS`;
     const tbody = document.getElementById("lista-tbody");
 
@@ -1910,8 +2022,10 @@
       const est = Number(p.estoque) || 0;
       const lbl = est === 0 ? "ZERADO (0)" : `${est} UN.`;
       const sel = p._i === idxAtual ? "selected" : "";
-      const thumb = p.foto ? `<img src="${p.foto}" class="thumb-mini" alt="">` : `<div class="thumb-placeholder">${SVG_CAM_SM}</div>`;
-      const promoBadge = p.promocao ? `<span style="background:#dc2626; color:#fff; font-size:9px; padding:2px 5px; border-radius:3px; font-weight:700; margin-left:6px;">PROMOÇÃO</span>` : "";
+      const thumb = p.foto
+        ? `<img src="${p.foto}" class="thumb-mini" alt="">`
+        : `<div class="thumb-placeholder" title="SEM FOTO">${SVG_CAM_SM}</div>`;
+      const simNote = p._ehSimilar ? `<div class="td-sub-sim">SIMILAR RELACIONADO À BUSCA</div>` : "";
 
       return `
         <tr class="${sel}" onclick="abrirProduto(${p._i})">
@@ -1920,8 +2034,9 @@
             <div style="display:flex; align-items:center; gap:10px;">
               ${thumb}
               <div>
-                <div class="td-desc">${(p.descricao || "").toUpperCase()} ${promoBadge}</div>
+                <div class="td-desc">${(p.descricao || "").toUpperCase()}</div>
                 <div class="td-sub">LOCAÇÃO: ${(p.locacao || "BALCÃO").toUpperCase()}</div>
+                ${simNote}
               </div>
             </div>
           </td>
@@ -1940,7 +2055,7 @@
     const p = produtos[i];
     if (!p) return;
     idxAtual = i;
-    document.getElementById("txt-sel").innerHTML = `SELECIONADO: <strong>${(p.codigo || "").toUpperCase()}</strong>`;
+    document.getElementById("txt-sel").innerHTML = `SELECIONADO: <strong>${(p.codigo || "").toUpperCase()}</strong> — ${(p.descricao || "").toUpperCase()}`;
     document.getElementById("modal-titulo").textContent = `PRODUTO: ${(p.codigo || "").toUpperCase()}`;
 
     renderQuadroFoto("v-photo-box", "btn-rm-foto-ver", p.foto || "");
@@ -1950,10 +2065,24 @@
     document.getElementById("v-est").textContent = `${Number(p.estoque) || 0} UN.`;
     document.getElementById("v-loc").textContent = (p.locacao || "BALCÃO").toUpperCase();
     document.getElementById("v-desc").textContent = (p.descricao || "—").toUpperCase();
-    document.getElementById("v-custo").textContent = Number(p.custo) > 0 ? `R$ ${fmtMoeda(p.custo)}` : "NÃO INFORMADO";
-    document.getElementById("v-perc").textContent = p.porcentagem ? `${p.porcentagem}%` : "NÃO INFORMADO";
-    document.getElementById("v-var").innerHTML = p.promocao && Number(p.precoPromocao) > 0 ? `R$ ${fmtMoeda(p.precoPromocao)} <span style="color:#dc2626; font-size:11px;">(PROMOÇÃO)</span>` : `R$ ${fmtMoeda(p.varejo)}`;
+
+    const custoVal = Number(p.custo) || 0;
+    document.getElementById("v-custo").textContent = custoVal > 0 ? `R$ ${fmtMoeda(custoVal)}` : "NÃO INFORMADO";
+
+    if (p.porcentagem) {
+      const modoLbl = p.modoPorcentagem === "contabil" ? "CONTÁBIL (÷)" : "TRADICIONAL (+%)";
+      const sufixo = p.modoPorcentagem === "contabil" || String(p.porcentagem).includes("%") ? "" : "%";
+      document.getElementById("v-perc").textContent = `${String(p.porcentagem).toUpperCase()}${sufixo} • ${modoLbl}`;
+    } else if (custoVal > 0 && Number(p.varejo) > 0) {
+      const markup = ((Number(p.varejo) / custoVal) - 1) * 100;
+      document.getElementById("v-perc").textContent = `${markup.toFixed(1).replace(".", ",")}% • TRADICIONAL (+%)`;
+    } else {
+      document.getElementById("v-perc").textContent = "NÃO INFORMADO";
+    }
+
+    document.getElementById("v-var").textContent = `R$ ${fmtMoeda(p.varejo)}`;
     document.getElementById("v-ata").textContent = `R$ ${fmtMoeda(p.atacado)}`;
+
     document.getElementById("v-ncm").textContent = (p.ncm || "NÃO INFORMADO").toUpperCase();
     document.getElementById("v-cest").textContent = (p.cest || "NÃO INFORMADO").toUpperCase();
     document.getElementById("v-cfop").textContent = (p.cfop || "NÃO INFORMADO").toUpperCase();
@@ -1961,10 +2090,14 @@
     document.getElementById("v-origem").textContent = (p.origem || "NÃO INFORMADO").toUpperCase();
     document.getElementById("v-ean").textContent = (p.ean || "UN").toUpperCase();
 
+    const qtdSim = (p.similares || []).length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+
     document.getElementById("tela-ver").style.display = "block";
     document.getElementById("tela-form").style.display = "none";
     document.getElementById("foot-ver").style.display = "flex";
     document.getElementById("foot-form").style.display = "none";
+
     renderLista();
     document.getElementById("modal-prod").classList.add("open");
   }
@@ -1973,56 +2106,283 @@
     if (idxAtual < 0 || !produtos[idxAtual]) return;
     const p = produtos[idxAtual];
     const sims = p.similares || [];
+
     document.getElementById("sim-modal-titulo").textContent = `SIMILARES — ${(p.codigo || "").toUpperCase()}`;
     const corpo = document.getElementById("sim-modal-corpo");
-    corpo.innerHTML = sims.length ? sims.map(c => `<div class="sim-row"><div class="sim-row-cod">${c}</div></div>`).join("") : `<div style="padding:10px; color:#64748b;">NENHUM SIMILAR.</div>`;
+
+    let htmlVinculados = "";
+    if (!sims.length) {
+      htmlVinculados = `<div style="padding:10px 12px; background:#f6f8fb; border:1px solid #e4e9f0; border-radius:6px; font-size:12px; color:#64748b;">NENHUM SIMILAR VINCULADO A ESTE PRODUTO.</div>`;
+    } else {
+      htmlVinculados = sims.map(cod => {
+        const codUp = String(cod).toUpperCase();
+        const achado = produtos.find(x => norm(x.codigo) === norm(codUp));
+        const sub = achado
+          ? `${(achado.descricao || "").toUpperCase()} (${(achado.marca || "").toUpperCase()}) • R$ ${fmtMoeda(achado.varejo)}`
+          : "CÓDIGO REFERENCIADO (AINDA NÃO CADASTRADO NA LISTA)";
+        const escCod = codUp.replace(/'/g, "\\'");
+        return `
+          <div class="sim-row">
+            <div class="sim-row-info" onclick="abrirSimilarPrincipal('${escCod}')">
+              <div class="sim-row-cod">${codUp}</div>
+              <div class="sim-row-sub">${sub}</div>
+            </div>
+            <div class="sim-row-actions">
+              <button type="button" class="btn btn-sm" onclick="abrirSimilarPrincipal('${escCod}')">ABRIR</button>
+              <button type="button" class="btn btn-sm btn-danger-text" onclick="desvincularSimilar('${escCod}')">REMOVER</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    corpo.innerHTML = `
+      <div class="sim-block-title">SIMILARES VINCULADOS (${sims.length})</div>
+      <div>${htmlVinculados}</div>
+
+      <div class="sim-block-title">VINCULAR PRODUTO JÁ CADASTRADO</div>
+      <div class="search-input-wrap">
+        <svg class="ico ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sim-busca-vincular" placeholder="DIGITE CÓDIGO, DESCRIÇÃO OU MARCA..." oninput="renderBuscaSimilares()">
+      </div>
+      <div class="sim-search-results" id="sim-lista-candidatos"></div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e4e9f0; display:flex; justify-content:flex-start;">
+        <button type="button" class="btn btn-primary" onclick="cadastrarSimilarPeloPainel()">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          CADASTRAR NOVO SIMILAR
+        </button>
+      </div>
+    `;
+
+    renderBuscaSimilares();
     document.getElementById("modal-similares").classList.add("open");
+  }
+
+  function renderBuscaSimilares() {
+    const box = document.getElementById("sim-lista-candidatos");
+    const inp = document.getElementById("sim-busca-vincular");
+    if (!box || idxAtual < 0 || !produtos[idxAtual]) return;
+
+    const atual = produtos[idxAtual];
+    const codAtualNorm = norm(atual.codigo);
+    const jaVinculados = new Set((atual.similares || []).map(s => norm(s)));
+    const q = norm(inp ? inp.value : "").trim();
+    const termos = q.split(/\s+/).filter(Boolean);
+
+    const candidatos = produtos.filter(p => {
+      const c = norm(p.codigo);
+      if (c === codAtualNorm || jaVinculados.has(c)) return false;
+      if (!termos.length) return true;
+      const texto = `${c} ${norm(p.descricao)} ${norm(p.marca)}`;
+      return termos.every(t => texto.includes(t));
+    }).slice(0, 20);
+
+    if (!candidatos.length) {
+      box.innerHTML = `<div style="padding:12px; font-size:11.5px; color:#64748b; text-align:center;">NENHUM OUTRO PRODUTO DISPONÍVEL PARA VINCULAR.</div>`;
+      return;
+    }
+
+    box.innerHTML = candidatos.map(p => {
+      const codUp = (p.codigo || "").toUpperCase();
+      const escCod = codUp.replace(/'/g, "\\'");
+      return `
+        <div class="sim-pick-item">
+          <div style="min-width:0; flex:1;">
+            <div class="sim-row-cod">${codUp} <span style="font-weight:500; color:#64748b; font-size:11px;">• ${(p.marca || "").toUpperCase()}</span></div>
+            <div class="sim-row-sub">${(p.descricao || "").toUpperCase()} • R$ ${fmtMoeda(p.varejo)}</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="vincularSimilarExistente('${escCod}')">VINCULAR</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function vincularSimilarExistente(codSim) {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    const atual = produtos[idxAtual];
+    const codUp = String(codSim).toUpperCase();
+    const atualUp = String(atual.codigo).toUpperCase();
+
+    if (!Array.isArray(atual.similares)) atual.similares = [];
+    if (!atual.similares.some(s => norm(s) === norm(codUp))) {
+      atual.similares.push(codUp);
+    }
+
+    const outro = produtos.find(x => norm(x.codigo) === norm(codUp));
+    if (outro) {
+      if (!Array.isArray(outro.similares)) outro.similares = [];
+      if (!outro.similares.some(s => norm(s) === norm(atualUp))) {
+        outro.similares.push(atualUp);
+      }
+      sincronizarProdutoSupabase(outro);
+    }
+
+    salvarLocal();
+    sincronizarProdutoSupabase(atual);
+    const qtdSim = atual.similares.length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+    abrirPainelSimilares();
+    renderLista();
+  }
+
+  function desvincularSimilar(codSim) {
+    if (idxAtual < 0 || !produtos[idxAtual]) return;
+    const atual = produtos[idxAtual];
+    const codNorm = norm(codSim);
+    const atualNorm = norm(atual.codigo);
+
+    atual.similares = (atual.similares || []).filter(s => norm(s) !== codNorm);
+
+    const outro = produtos.find(x => norm(x.codigo) === codNorm);
+    if (outro && Array.isArray(outro.similares)) {
+      outro.similares = outro.similares.filter(s => norm(s) !== atualNorm);
+      sincronizarProdutoSupabase(outro);
+    }
+
+    salvarLocal();
+    sincronizarProdutoSupabase(atual);
+    const qtdSim = atual.similares.length;
+    document.getElementById("btn-sim-label").textContent = qtdSim ? `SIMILAR (${qtdSim})` : "SIMILAR";
+    abrirPainelSimilares();
+    renderLista();
   }
 
   function fecharPainelSimilares() {
     document.getElementById("modal-similares").classList.remove("open");
   }
 
+  function cadastrarSimilarPeloPainel() {
+    fecharPainelSimilares();
+    adicionarNovoSimilarCompleto();
+  }
+
+  function abrirSimilarPrincipal(codSim) {
+    fecharPainelSimilares();
+    const pai = produtos[idxAtual];
+    let idxSim = produtos.findIndex(x => norm(x.codigo) === norm(codSim));
+
+    if (idxSim === -1) {
+      const novoSimilar = {
+        codigo: codSim.toUpperCase(),
+        descricao: pai ? `${(pai.descricao || "").toUpperCase()} (SIMILAR ${codSim.toUpperCase()})` : `PRODUTO SIMILAR ${codSim.toUpperCase()}`,
+        marca: "A DEFINIR",
+        estoque: 0,
+        locacao: pai ? (pai.locacao || "BALCÃO").toUpperCase() : "BALCÃO",
+        custo: pai ? (pai.custo || 0) : 0,
+        porcentagem: pai ? (pai.porcentagem || "") : "",
+        modoPorcentagem: pai ? (pai.modoPorcentagem || "tradicional") : "tradicional",
+        varejo: pai ? pai.varejo : 0,
+        atacado: pai ? pai.atacado : 0,
+        similares: pai ? [pai.codigo.toUpperCase()] : [],
+        ncm: pai ? pai.ncm : "",
+        cest: pai ? pai.cest : "",
+        cfop: pai ? pai.cfop : "",
+        cst: pai ? pai.cst : "",
+        origem: pai ? pai.origem : "",
+        ean: "UN",
+        foto: ""
+      };
+      produtos.unshift(novoSimilar);
+      salvarLocal();
+      sincronizarProdutoSupabase(novoSimilar);
+      idxSim = 0;
+    }
+
+    filtroExato = produtos[idxSim].codigo;
+    document.getElementById("busca").value = filtroExato;
+    document.getElementById("btn-todos").classList.add("show");
+    abrirProduto(idxSim);
+  }
+
+  function adicionarNovoSimilarCompleto() {
+    const pai = idxAtual >= 0 ? produtos[idxAtual] : null;
+    abrirCadastroCompleto(pai);
+  }
+
   function limparTodosCamposFormulario() {
-    ["f-cod", "f-marca", "f-desc", "f-est", "f-loc", "f-custo", "f-perc", "f-var", "f-ata", "f-ncm", "f-cest", "f-cfop", "f-cst", "f-origem", "f-ean", "f-preco-promo"].forEach(id => {
+    const ids = [
+      "f-cod", "f-marca", "f-desc", "f-est", "f-loc",
+      "f-custo", "f-perc", "f-var", "f-ata",
+      "f-ncm", "f-cest", "f-cfop", "f-cst", "f-origem", "f-ean"
+    ];
+    ids.forEach(id => {
       document.getElementById(id).value = "";
     });
-    document.getElementById("f-promocao").checked = false;
     fotoTempForm = "";
     renderQuadroFoto("f-photo-box", "btn-rm-foto-form", "");
+    modoPercAtual = "tradicional";
+    modoPercTravadoManual = false;
+    atualizarBotoesPerc();
+    const hint = document.getElementById("calc-hint");
+    hint.classList.remove("show", "erro");
+    hint.textContent = "";
+    setModoFiscal(false);
   }
 
   function abrirCadastroCompleto(produtoPai) {
     document.getElementById("f-idx").value = "-1";
-    document.getElementById("modal-titulo").textContent = "NOVO PRODUTO";
+    document.getElementById("f-pai-cod").value = produtoPai ? produtoPai.codigo.toUpperCase() : "";
+    document.getElementById("modal-titulo").textContent = produtoPai
+      ? `CADASTRAR SIMILAR PARA ${produtoPai.codigo.toUpperCase()}`
+      : "NOVO PRODUTO";
+
     limparTodosCamposFormulario();
+
     document.getElementById("tela-ver").style.display = "none";
     document.getElementById("tela-form").style.display = "block";
     document.getElementById("foot-ver").style.display = "none";
     document.getElementById("foot-form").style.display = "flex";
+
     document.getElementById("modal-prod").classList.add("open");
     document.getElementById("f-cod").focus();
   }
 
   function editarSelecionado() {
-    if (idxAtual < 0 || !produtos[idxAtual]) return alert("SELECIONE UM PRODUTO.");
+    if (idxAtual < 0 || !produtos[idxAtual]) {
+      if (!produtos.length) {
+        alert("NENHUM PRODUTO SELECIONADO PARA EDITAR.");
+        return;
+      }
+      idxAtual = 0;
+    }
     const p = produtos[idxAtual];
     document.getElementById("f-idx").value = idxAtual;
-    document.getElementById("modal-titulo").textContent = `EDITAR: ${(p.codigo || "").toUpperCase()}`;
+    document.getElementById("f-pai-cod").value = "";
+    document.getElementById("modal-titulo").textContent = `EDITAR PRODUTO: ${(p.codigo || "").toUpperCase()}`;
+
     fotoTempForm = p.foto || "";
     renderQuadroFoto("f-photo-box", "btn-rm-foto-form", fotoTempForm);
 
     document.getElementById("f-cod").value = (p.codigo || "").toUpperCase();
     document.getElementById("f-marca").value = (p.marca || "").toUpperCase();
     document.getElementById("f-desc").value = (p.descricao || "").toUpperCase();
-    document.getElementById("f-est").value = p.estoque ?? "";
+    document.getElementById("f-est").value = p.estoque !== undefined ? p.estoque : "";
     document.getElementById("f-loc").value = (p.locacao || "").toUpperCase();
     document.getElementById("f-custo").value = Number(p.custo) > 0 ? fmtMoeda(p.custo) : "";
-    document.getElementById("f-perc").value = p.porcentagem || "";
+    document.getElementById("f-perc").value = p.porcentagem !== undefined && p.porcentagem !== "" ? String(p.porcentagem).replace(".", ",").toUpperCase() : "";
     document.getElementById("f-var").value = Number(p.varejo) > 0 ? fmtMoeda(p.varejo) : "";
     document.getElementById("f-ata").value = Number(p.atacado) > 0 ? fmtMoeda(p.atacado) : "";
-    document.getElementById("f-promocao").checked = Boolean(p.promocao);
-    document.getElementById("f-preco-promo").value = Number(p.precoPromocao) > 0 ? fmtMoeda(p.precoPromocao) : "";
+
+    modoPercAtual = p.modoPorcentagem || "tradicional";
+    modoPercTravadoManual = false;
+    atualizarBotoesPerc();
+    if (Number(p.custo) > 0 && p.porcentagem) {
+      calcularPrecoPorCusto();
+    } else {
+      const hint = document.getElementById("calc-hint");
+      hint.classList.remove("show", "erro");
+      hint.textContent = "";
+    }
+
+    const temFiscal = Boolean(p.ncm || p.cfop || p.cst || p.cest);
+    document.getElementById("f-ncm").value = (p.ncm || "").toUpperCase();
+    document.getElementById("f-cest").value = (p.cest || "").toUpperCase();
+    document.getElementById("f-cfop").value = (p.cfop || "").toUpperCase();
+    document.getElementById("f-cst").value = (p.cst || "").toUpperCase();
+    document.getElementById("f-origem").value = (p.origem || "").toUpperCase();
+    document.getElementById("f-ean").value = (p.ean || "").toUpperCase();
+    setModoFiscal(temFiscal);
 
     document.getElementById("tela-ver").style.display = "none";
     document.getElementById("tela-form").style.display = "block";
@@ -2032,7 +2392,9 @@
   }
 
   function cancelarForm() {
-    if (idxAtual >= 0 && produtos[idxAtual]) abrirProduto(idxAtual);
+    const i = parseInt(document.getElementById("f-idx").value, 10);
+    if (i >= 0 && produtos[i]) abrirProduto(i);
+    else if (idxAtual >= 0 && produtos[idxAtual] && document.getElementById("f-pai-cod").value) abrirProduto(idxAtual);
     else fecharModal();
   }
 
@@ -2040,50 +2402,98 @@
     const cod = document.getElementById("f-cod").value.trim().toUpperCase() || ("COD " + proximoNumeroCod());
     const desc = document.getElementById("f-desc").value.trim().toUpperCase() || ("PRODUTO " + cod);
     const custoVal = parsePreco(document.getElementById("f-custo").value);
+    const percTxt = document.getElementById("f-perc").value.trim().toUpperCase();
     const varVal = parsePreco(document.getElementById("f-var").value);
-    const ataVal = parsePreco(document.getElementById("f-ata").value) || +(varVal * 0.85).toFixed(2);
-    const estVal = parseInt(document.getElementById("f-est").value.replace(/\D/g, ""), 10) || 0;
-    const isPromo = document.getElementById("f-promocao").checked;
-    const precoPromoVal = parsePreco(document.getElementById("f-preco-promo").value);
+    const ataTxt = document.getElementById("f-ata").value.trim();
+    const ataVal = ataTxt ? parsePreco(ataTxt) : +(varVal * 0.85).toFixed(2);
+    const estVal = parseInt(document.getElementById("f-est").value.toString().replace(/\D/g, ""), 10);
+
     const i = parseInt(document.getElementById("f-idx").value, 10);
+    const paiCod = document.getElementById("f-pai-cod").value.trim().toUpperCase();
+
+    let simsArr = (i >= 0 && produtos[i] && Array.isArray(produtos[i].similares))
+      ? [...produtos[i].similares]
+      : [];
+
+    if (paiCod && !simsArr.some(s => norm(s) === norm(paiCod))) {
+      simsArr.push(paiCod);
+    }
 
     const novoObj = {
       codigo: cod,
       marca: document.getElementById("f-marca").value.trim().toUpperCase() || "GENÉRICA",
       descricao: desc,
-      estoque: estVal,
+      estoque: isNaN(estVal) ? 0 : estVal,
       locacao: document.getElementById("f-loc").value.trim().toUpperCase() || "BALCÃO",
       custo: custoVal,
-      porcentagem: document.getElementById("f-perc").value.trim(),
+      porcentagem: percTxt,
+      modoPorcentagem: modoPercAtual,
       varejo: varVal,
       atacado: ataVal,
-      similares: (i >= 0 && produtos[i]) ? produtos[i].similares || [] : [],
-      foto: fotoTempForm,
-      promocao: isPromo,
-      precoPromocao: precoPromoVal
+      similares: [...new Set(simsArr)],
+      ncm: usarFiscalManual ? document.getElementById("f-ncm").value.trim().toUpperCase() : "",
+      cest: usarFiscalManual ? document.getElementById("f-cest").value.trim().toUpperCase() : "",
+      cfop: usarFiscalManual ? document.getElementById("f-cfop").value.trim().toUpperCase() : "",
+      cst: usarFiscalManual ? document.getElementById("f-cst").value.trim().toUpperCase() : "",
+      origem: usarFiscalManual ? document.getElementById("f-origem").value.trim().toUpperCase() : "",
+      ean: usarFiscalManual ? (document.getElementById("f-ean").value.trim().toUpperCase() || "UN") : "UN",
+      foto: fotoTempForm
     };
+
+    let destino = i;
 
     if (i >= 0 && produtos[i]) {
       produtos[i] = novoObj;
+      if (filtroExato) {
+        filtroExato = novoObj.codigo;
+        document.getElementById("busca").value = novoObj.codigo;
+      }
     } else {
       produtos.unshift(novoObj);
-      i = 0;
+      destino = 0;
+
+      if (paiCod) {
+        const paiObj = produtos.find(x => norm(x.codigo) === norm(paiCod));
+        if (paiObj) {
+          if (!paiObj.similares) paiObj.similares = [];
+          if (!paiObj.similares.some(s => norm(s) === norm(cod))) {
+            paiObj.similares.push(cod);
+            sincronizarProdutoSupabase(paiObj);
+          }
+        }
+      }
     }
 
     salvarLocal();
     sincronizarProdutoSupabase(novoObj);
     renderLista();
-    abrirProduto(i >= 0 ? i : 0);
+    abrirProduto(destino);
   }
 
   async function excluirSelecionado() {
-    if (idxAtual < 0 || !produtos[idxAtual]) return alert("SELECIONE UM PRODUTO.");
-    if (!confirm("EXCLUIR ESTE PRODUTO?")) return;
-    const codOriginal = produtos[idxAtual].codigo;
+    if (idxAtual < 0 || !produtos[idxAtual]) {
+      alert("SELECIONE UM PRODUTO DA LISTA PARA EXCLUIR.");
+      return;
+    }
+    const alvo = produtos[idxAtual];
+    if (!confirm(`EXCLUIR "${(alvo.codigo || "").toUpperCase()} — ${(alvo.descricao || "").toUpperCase()}"?`)) return;
+
+    const codDel = norm(alvo.codigo);
+    const codOriginal = alvo.codigo;
+
     produtos.splice(idxAtual, 1);
+    produtos.forEach(p => {
+      if (p.similares) p.similares = p.similares.filter(s => norm(s) !== codDel);
+    });
+
     idxAtual = -1;
+    filtroExato = null;
+    document.getElementById("busca").value = "";
+    document.getElementById("txt-sel").textContent = "PRODUTO EXCLUÍDO.";
+
     salvarLocal();
     excluirProdutoSupabase(codOriginal);
+    fecharPainelSimilares();
     fecharModal();
     renderLista();
   }
@@ -2093,14 +2503,97 @@
   }
 
   function consultaRapida(nome) {
-    if (nome.toLowerCase().includes("início") || nome.toLowerCase().includes("home")) {
-      if (window.parent && typeof window.parent.irParaHome === "function") window.parent.irParaHome();
+    const mapMod = {
+      "início": "home",
+      "inicio": "home",
+      "pedidos": "vendas",
+      "pedido de venda": "vendas",
+      "pedido de vendas": "vendas",
+      "vendas": "vendas",
+      "produtos": "produtos",
+      "clientes": "clientes",
+      "relatórios": "relatorios",
+      "relatorios": "relatorios",
+      "orçamento": "orcamento",
+      "orçamentos": "orcamento",
+      "nota de entrada": "entrada",
+      "entrada": "entrada",
+      "ofertas": "ofertas",
+      "destaques": "destaques"
+    };
+
+    const chave = (nome || "").toLowerCase().trim();
+    if (chave === "início" || chave === "inicio" || chave === "home") {
+      if (window.parent && typeof window.parent.irParaHome === "function") {
+        window.parent.irParaHome();
+      }
+      return;
+    }
+
+    const modId = mapMod[chave] || "produtos";
+    if (window.parent && typeof window.parent.abrirPorCimaVisualizacao === "function") {
+      window.parent.abrirPorCimaVisualizacao(modId);
     }
   }
+
   function fecharConsulta() {}
 
+  // Inicializa a lista e sincroniza do Supabase
   renderLista();
   carregarDoSupabase();
+</script>
+<script>
+  // Navegação do menu superior e lateral (versão 4).
+  (function() {
+    var ARQ = { vendas: "modulopedidos.html", clientes: "moduloclientes.html", produtos: "moduloprodutos.html", relatorios: "modulorelatorios.html" };
+    var NOMES = { "INICIO": "home", "HOME": "home", "INICIAR": "home", "PEDIDOS": "vendas", "PEDIDO DE VENDA": "vendas",
+      "PRODUTOS": "produtos", "CLIENTES": "clientes", "RELATORIOS": "relatorios",
+      "ORCAMENTO": "orcamento", "ORCAMENTOS": "orcamento", "NOTA DE ENTRADA": "entrada" };
+    var filho = window.parent !== window;
+    var pilha = [];
+    function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase(); }
+    var atual = Object.keys(ARQ).filter(function(k) { return location.pathname.indexOf(ARQ[k]) >= 0; })[0];
+
+    function mostrar() {
+      pilha.forEach(function(p, i) { p.el.style.display = i === pilha.length - 1 ? "block" : "none"; });
+    }
+    function navegar(nome) {
+      var d = NOMES[norm(nome)];
+      if (!d) return;
+      if (d === "home") {
+        if (pilha.length) { pilha.pop().el.remove(); mostrar(); }
+        else window.location.href = "index.html#home";
+        return;
+      }
+      if (!ARQ[d]) { alert("ESTA TELA (" + norm(nome) + ") AINDA NÃO FOI CRIADA."); return; }
+      if (d === (pilha.length ? pilha[pilha.length - 1].id : atual)) return;
+      if (d === atual) { while (pilha.length) pilha.pop().el.remove(); return; }
+      var i = pilha.map(function(p) { return p.id; }).indexOf(d);
+      if (i >= 0) { pilha.push(pilha.splice(i, 1)[0]); mostrar(); return; }
+      var f = document.createElement("iframe");
+      f.src = ARQ[d];
+      f.title = d;
+      f.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:" + (100000 + pilha.length);
+      document.body.appendChild(f);
+      pilha.push({ id: d, el: f });
+      pilha.forEach(function(p, n) { p.el.style.zIndex = 100000 + n; });
+      mostrar();
+    }
+
+    document.addEventListener("click", function(e) {
+      var b = e.target.closest && e.target.closest(".nav-item, .top-tab");
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var nome = b.getAttribute("title") || b.textContent;
+      if (filho) window.parent.postMessage({ dadeNav: nome }, "*");
+      else navegar(nome);
+    }, true);
+
+    if (!filho) window.addEventListener("message", function(e) {
+      if (e.data && typeof e.data.dadeNav === "string" && pilha.some(function(p) { return p.el.contentWindow === e.source; })) navegar(e.data.dadeNav);
+    });
+  })();
 </script>
 </body>
 </html>
