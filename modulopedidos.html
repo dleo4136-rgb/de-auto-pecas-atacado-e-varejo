@@ -196,6 +196,7 @@
     .print-logo { max-width: 64px; max-height: 52px; object-fit: contain; flex-shrink: 0; }
     .print-aviso { border: 1px solid #062147; background: #f8fafc !important; padding: 6px 8px; text-align: center; font-size: 10px; font-weight: 800; line-height: 1.4; margin-bottom: 8px; }
     .print-box { border: 1px solid #94a3b8; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+    .print-obs { font-size: 11px; white-space: pre-wrap; text-align: left; margin-top: 8px; }
     .print-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; font-size: 11px; }
     .print-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; }
     .print-table th { background: #e2e8f0 !important; color: #062147 !important; border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
@@ -535,6 +536,15 @@
                     <span id="lbl-media-prazo-form">MÉDIA DE PRAZOS: 0 DIAS CORRIDOS</span>
                   </div>
                   <div class="field" style="margin-top:12px;"><label>OBSERVAÇÕES DO PEDIDO</label><textarea id="f-obs" rows="2"></textarea></div>
+                  <div class="field" style="margin-top:8px;">
+                    <label>OBSERVAÇÃO FIXA (SAI EM TODAS AS IMPRESSÕES)</label>
+                    <textarea id="f-obs-fixa" rows="2" placeholder="DIGITE O TEXTO QUE DEVE SAIR EM TODAS AS IMPRESSÕES"></textarea>
+                    <div style="display:flex; gap:8px; align-items:center; margin-top:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" onclick="salvarObsFixa()">SALVAR OBSERVAÇÃO FIXA</button>
+                      <button type="button" class="btn btn-sm" onclick="limparObsFixa()">LIMPAR</button>
+                      <span id="obs-fixa-status" style="font-size:11px; font-weight:600;"></span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -639,6 +649,22 @@
   let pedidos = lerStorageJSON("dade_pedidos_v3") || [];
   let logoLoja = lerStorageTexto("dade_loja_logo");
   // LOGO DA PASTA (usada na impressão quando o aparelho não tem logo escolhida): logo.png, senão icone-app.png
+  // OBSERVAÇÃO FIXA: texto salvo que sai em todas as impressões até ser alterado ou limpo
+  let obsFixa = lerStorageTexto("dade_obs_fixa");
+  function escaparObsFixa(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function avisoObsFixa(msg) {
+    const el = document.getElementById("obs-fixa-status"); if (!el) return;
+    el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 3000);
+  }
+  function salvarObsFixa() {
+    const campo = document.getElementById("f-obs-fixa");
+    obsFixa = campo.value.trim().toUpperCase(); campo.value = obsFixa;
+    if (!obsFixa) { removerStorage("dade_obs_fixa"); avisoObsFixa("SEM OBSERVAÇÃO FIXA"); return; }
+    avisoObsFixa(gravarStorageTexto("dade_obs_fixa", obsFixa) ? "SALVO! VALE PARA TODAS AS IMPRESSÕES" : "NÃO FOI POSSÍVEL SALVAR");
+  }
+  function limparObsFixa() {
+    obsFixa = ""; document.getElementById("f-obs-fixa").value = ""; removerStorage("dade_obs_fixa"); avisoObsFixa("OBSERVAÇÃO FIXA REMOVIDA");
+  }
   let logoArquivo = "";
   (function procurarLogoArquivo(lista) {
     if (!lista.length) return;
@@ -1146,11 +1172,12 @@
     const parcs = (p.parcelas || []).map((par, i) => `<tr><td>${i + 1}</td><td>${fmtDataBR(par.vencimento)}</td><td>R$ ${fmtMoeda(par.valor)}</td><td>${p.pagamento||'À VISTA'}</td></tr>`).join("");
     document.getElementById("area-impressao").innerHTML = `
       <div class="print-header"><div class="print-brand">${(logoLoja || logoArquivo) ? `<img class="print-logo" src="${logoLoja || logoArquivo}" alt="LOGO" decoding="sync">` : ""}<h2>${LOJA_NOME}</h2></div><div style="text-align:right;"><div>PEDIDO Nº ${p.codigo}</div><div>${fmtDataBR(p.data)}</div></div></div>
-      <div class="print-aviso">NÃO É DOCUMENTO FISCAL - EXIJA SUA NOTA</div>
+      <div class="print-aviso">NÃO É DOCUMENTO FISCAL</div>
       <div class="print-box"><div><strong>CLIENTE:</strong> ${p.clienteNome} | <strong>DOC:</strong> ${p.clienteDoc}</div><div><strong>ENDEREÇO:</strong> ${p.clienteEnd} - ${p.clienteCidade}</div></div>
       <table class="print-table"><thead><tr><th>CÓD.</th><th>DESCRIÇÃO</th><th>MARCA</th><th>QTD.</th><th>UNIT.</th><th>SUBTOTAL</th></tr></thead><tbody>${itens}</tbody></table>
       <div class="print-box" style="text-align:right; font-weight:700;">TOTAL GERAL: R$ ${fmtMoeda(tot)}</div>
       <div class="print-parcelas"><table><thead><tr><th>Ordem</th><th>Vencimento</th><th>Valor</th><th>Espécie</th></tr></thead><tbody>${parcs}</tbody></table></div>
+      ${obsFixa ? `<div class="print-box print-obs"><strong>OBSERVAÇÃO:</strong> ${escaparObsFixa(obsFixa)}</div>` : ""}
       <div class="print-sign"><div>ASSINATURA DO CLIENTE</div></div>
     `;
   }
@@ -1174,6 +1201,7 @@
   }
   function fecharConsulta() {}
 
+  document.getElementById("f-obs-fixa").value = obsFixa;
   atualizarCaixasLogo(); renderLista(); carregarDoSupabase(); atualizarCachesAuxiliares();
 </script>
 <script>
