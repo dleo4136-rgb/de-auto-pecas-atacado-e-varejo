@@ -752,7 +752,8 @@
         c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
         logoLoja = c.toDataURL("image/png");
         gravarStorageTexto("dade_loja_logo", logoLoja);
-        cfgSet("logo_loja", logoLoja).then(ok => { if (!ok && _supabase) alert("LOGO SALVA NESTE APARELHO, MAS NÃO SINCRONIZOU COM O BANCO."); });
+        // Mesmo padrão das fotos de peças: a imagem vai para o Storage (bucket fotos-pecas) e no banco fica só o endereço (URL)
+        migrarLogoParaStorage().then(ok => { if (!ok && _supabase) alert("LOGO SALVA NESTE APARELHO, MAS NÃO FOI ENVIADA AO STORAGE DO SUPABASE."); });
         atualizarCaixasLogo();
         e.target.value = "";
       };
@@ -775,6 +776,34 @@
     try { const { error } = await _supabase.from('configuracoes').delete().eq('chave', chave); if (error) { console.error("cfgDel", error); return false; } return true; }
     catch (e) { console.error("cfgDel", e); return false; }
   }
+  // LOGO NO STORAGE: envia a imagem ao bucket 'fotos-pecas' (como no módulo de produtos) e devolve o endereço público
+  function dataUrlParaBlob(d) {
+    const p = d.split(","); const mime = ((p[0] || "").match(/:(.*?);/) || [])[1] || "image/png";
+    const b = atob(p[1] || ""); const u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Blob([u], { type: mime });
+  }
+  async function enviarLogoStorage(blob) {
+    if (!_supabase) return "";
+    try {
+      const ext = blob.type === "image/jpeg" ? "jpg" : "png";
+      const nome = `autopecas/config/logo_loja_${Date.now()}.${ext}`;
+      const { error } = await _supabase.storage.from('fotos-pecas').upload(nome, blob, { contentType: blob.type, upsert: true });
+      if (error) { console.error("enviarLogoStorage: " + (error.message || "")); return ""; }
+      const { data } = _supabase.storage.from('fotos-pecas').getPublicUrl(nome);
+      return (data && data.publicUrl) || "";
+    } catch (e) { console.error("enviarLogoStorage: " + ((e && e.message) || e)); return ""; }
+  }
+  // Se a logo atual ainda é uma imagem embutida (data:), envia ao Storage e troca por URL (aparelho e banco)
+  async function migrarLogoParaStorage() {
+    if (!_supabase || !logoLoja || logoLoja.indexOf("data:") !== 0) return true;
+    const url = await enviarLogoStorage(dataUrlParaBlob(logoLoja));
+    if (!url) return false;
+    logoLoja = url; gravarStorageTexto("dade_loja_logo", logoLoja);
+    const ok = await cfgSet("logo_loja", logoLoja);
+    atualizarCaixasLogo();
+    return ok;
+  }
   async function vendSyncAdd(nome) {
     if (!_supabase) return;
     try { const { error } = await _supabase.from('vendedores').upsert({ nome: nome }, { onConflict: 'nome' }); if (error) throw error; }
@@ -796,8 +825,9 @@
 
       // LOGO: o banco vale; na 1ª vez, a logo deste aparelho sobe para o banco
       if (cfg.logo_loja) { logoLoja = cfg.logo_loja; gravarStorageTexto("dade_loja_logo", logoLoja); }
-      else if (!migrado && logoLoja) { await cfgSet("logo_loja", logoLoja); }
       else if (migrado && logoLoja) { logoLoja = ""; removerStorage("dade_loja_logo"); }
+      // logo antiga (imagem embutida) passa para o Storage; no banco fica só a URL
+      await migrarLogoParaStorage();
 
       // OBSERVAÇÃO FIXA: idem
       if (cfg.obs_fixa) { obsFixa = cfg.obs_fixa; gravarStorageTexto("dade_obs_fixa", obsFixa); }
