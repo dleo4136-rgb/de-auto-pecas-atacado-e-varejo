@@ -2,6 +2,7 @@
   "name": "DE Auto Peças - Sistema",
   "short_name": "DE Auto Peças",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1e3a8a",
@@ -9,9 +10,15 @@
   "icons": [
     {
       "src": "icone-app.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-app.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
