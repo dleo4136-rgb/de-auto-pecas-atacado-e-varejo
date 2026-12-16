@@ -1,25 +1,15 @@
 {
-  "name": "DE Auto Peças - Sistema",
-  "short_name": "DE Auto Peças",
-  "start_url": "./index.html",
-  "scope": "./",
+  "name": "DE Auto Peças",
+  "short_name": "DE Peças",
+  "start_url": "index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e3a8a",
-  "orientation": "any",
+  "background_color": "#062147",
+  "theme_color": "#062147",
   "icons": [
     {
       "src": "icone-app.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icone-app.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "sizes": "192x192 512x512",
+      "type": "image/png"
     }
   ]
 }
-
