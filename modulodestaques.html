@@ -539,8 +539,14 @@
   }
 
   .chk-col {
-    width: 44px;
+    width: 78px;
     text-align: center;
+  }
+  .chk-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
   .chk-oferta {
     width: 18px;
@@ -548,6 +554,19 @@
     cursor: pointer;
     accent-color: var(--blue-soft);
     vertical-align: middle;
+  }
+  .ordem-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
   }
 
   .preco-oferta-wrap {
@@ -1242,7 +1261,7 @@
       <div class="workspace-body">
         <main class="main-area no-print">
           <div class="header-row">
-            <h1>DESTAQUES / OFERTAS</h1>
+            <h1>DESTAQUES / OFERTAS (ORDEM DE CLIQUE)</h1>
             <span class="count-box" id="lbl-total">0 SELECIONADOS • 0 PRODUTOS</span>
           </div>
 
@@ -1346,7 +1365,7 @@
               LIMPAR SELEÇÃO
             </button>
           </div>
-          <div class="sel-text" id="txt-sel">MARQUE OS PRODUTOS • WHATSAPP FIXO: 31972018054</div>
+          <div class="sel-text" id="txt-sel">CLIQUE NOS PRODUTOS NA ORDEM QUE DESEJA EXIBIR NO PDF</div>
         </footer>
 
         <!-- TELA SOBREPOSTA DO CATÁLOGO PROMOCIONAL -->
@@ -1405,6 +1424,7 @@
 
   const ZAP_FIXO = "31972018054";
   const STORAGE_KEY_CFG = "dade_ofertas_cfg_v4";
+  const STORAGE_KEY_SEL = "dade_ofertas_sel_v1";
 
   const SVG_CAM_SM = '<svg class="ico" viewBox="0 0 24 24" style="color:#94a3b8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   const SVG_CAM_CARD = '<svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:#cbd5e1;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
@@ -1489,6 +1509,34 @@
         logo: logoAtualUrl
       };
       localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(cfg));
+    } catch (e) {}
+  }
+
+  function salvarOrdemSelecao() {
+    try {
+      const lista = Array.from(selecionados.keys()).map(key => ({
+        key: key,
+        preco: precosOferta.has(key) ? precosOferta.get(key) : null
+      }));
+      localStorage.setItem(STORAGE_KEY_SEL, JSON.stringify(lista));
+    } catch (e) {}
+  }
+
+  function restaurarOrdemSelecao() {
+    try {
+      const lista = JSON.parse(localStorage.getItem(STORAGE_KEY_SEL) || "[]");
+      if (!Array.isArray(lista) || !lista.length) return;
+      lista.forEach(item => {
+        const prod = acharProdutoPorKey(item.key);
+        if (prod) {
+          selecionados.set(item.key, prod);
+          if (item.preco !== null && item.preco !== undefined) {
+            precosOferta.set(item.key, Number(item.preco));
+          } else {
+            precosOferta.set(item.key, prod.preco);
+          }
+        }
+      });
     } catch (e) {}
   }
 
@@ -1617,11 +1665,12 @@
       }
     }
 
+    restaurarOrdemSelecao();
     renderLista();
 
     if (new URLSearchParams(location.search).get("cliente") === "1") {
       document.body.classList.add("modo-cliente");
-      selecionarTodosCatalogo();
+      if (selecionados.size === 0) selecionarTodosCatalogo();
       gerarPdfOfertas(false);
     }
   }
@@ -1638,14 +1687,44 @@
     });
   }
 
+  function obterMapaOrdem() {
+    const mapa = new Map();
+    let idx = 1;
+    selecionados.forEach((_, key) => {
+      mapa.set(key, idx++);
+    });
+    return mapa;
+  }
+
+  function atualizarBadgesOrdem() {
+    const ordemMap = obterMapaOrdem();
+    document.querySelectorAll("#lista-tbody tr[data-key]").forEach(row => {
+      const key = row.getAttribute("data-key");
+      const marcado = ordemMap.has(key);
+      row.classList.toggle("selected", marcado);
+      const chk = row.querySelector(".chk-oferta");
+      if (chk) chk.checked = marcado;
+      const badge = row.querySelector(".ordem-badge");
+      if (badge) {
+        if (marcado) {
+          badge.textContent = `${ordemMap.get(key)}º`;
+          badge.style.display = "inline-flex";
+        } else {
+          badge.textContent = "";
+          badge.style.display = "none";
+        }
+      }
+    });
+  }
+
   function atualizarContadores(visiveis) {
     const qtdSel = selecionados.size;
     document.getElementById("lbl-total").textContent = `${qtdSel} SELECIONADOS • ${produtos.length} PRODUTOS`;
 
     if (qtdSel > 0) {
-      document.getElementById("txt-sel").innerHTML = `<strong>${qtdSel}</strong> ${qtdSel === 1 ? "PRODUTO SELECIONADO" : "PRODUTOS SELECIONADOS"} PARA O CATÁLOGO PROMOCIONAL`;
+      document.getElementById("txt-sel").innerHTML = `<strong>${qtdSel}</strong> ${qtdSel === 1 ? "PRODUTO SELECIONADO" : "PRODUTOS SELECIONADOS"} NA ORDEM DE CLIQUE`;
     } else {
-      document.getElementById("txt-sel").textContent = "MARQUE OS PRODUTOS • WHATSAPP FIXO: 31972018054";
+      document.getElementById("txt-sel").textContent = "CLIQUE NOS PRODUTOS NA ORDEM QUE DESEJA EXIBIR NO PDF";
     }
 
     const chkTodos = document.getElementById("chk-todos");
@@ -1657,6 +1736,7 @@
   function renderLista() {
     const filtrados = obterFiltrados();
     const tbody = document.getElementById("lista-tbody");
+    const ordemMap = obterMapaOrdem();
 
     atualizarContadores(filtrados);
 
@@ -1666,7 +1746,8 @@
     }
 
     tbody.innerHTML = filtrados.map(p => {
-      const marcado = selecionados.has(p._key);
+      const marcado = ordemMap.has(p._key);
+      const ordemNum = marcado ? ordemMap.get(p._key) : "";
       const precoOfertaAtual = precosOferta.has(p._key) ? precosOferta.get(p._key) : p.preco;
       const thumb = p.foto
         ? `<img src="${esc(p.foto)}" class="thumb-mini" alt="">`
@@ -1674,8 +1755,11 @@
 
       return `
         <tr class="${marcado ? "selected" : ""}" data-key="${esc(p._key)}" onclick="toggleLinha('${esc(p._key)}')">
-          <td data-label="SELECIONAR" class="chk-col" onclick="event.stopPropagation()">
-            <input type="checkbox" class="chk-oferta" ${marcado ? "checked" : ""} onchange="definirSelecao('${esc(p._key)}', this.checked)">
+          <td data-label="ORDEM / SELECIONAR" class="chk-col" onclick="event.stopPropagation()">
+            <div class="chk-wrap">
+              <input type="checkbox" class="chk-oferta" ${marcado ? "checked" : ""} onchange="definirSelecao('${esc(p._key)}', this.checked)">
+              <span class="ordem-badge" style="display:${marcado ? "inline-flex" : "none"};">${marcado ? ordemNum + "º" : ""}</span>
+            </div>
           </td>
           <td data-label="CÓD. FAB." class="td-cod">${esc(p.codigo || "—")}</td>
           <td data-label="PRODUTO">
@@ -1719,7 +1803,9 @@
     if (!prod) return;
 
     if (marcar) {
-      selecionados.set(key, prod);
+      if (!selecionados.has(key)) {
+        selecionados.set(key, prod);
+      }
       if (!precosOferta.has(key)) {
         precosOferta.set(key, prod.preco);
       }
@@ -1727,13 +1813,8 @@
       selecionados.delete(key);
     }
 
-    const row = document.querySelector(`tr[data-key="${CSS.escape(key)}"]`);
-    if (row) {
-      row.classList.toggle("selected", marcar);
-      const chk = row.querySelector(".chk-oferta");
-      if (chk) chk.checked = marcar;
-    }
-
+    salvarOrdemSelecao();
+    atualizarBadgesOrdem();
     atualizarContadores(obterFiltrados());
   }
 
@@ -1746,14 +1827,10 @@
 
     if (!selecionados.has(key)) {
       selecionados.set(key, prod);
-      const row = inputEl.closest("tr");
-      if (row) {
-        row.classList.add("selected");
-        const chk = row.querySelector(".chk-oferta");
-        if (chk) chk.checked = true;
-      }
+      atualizarBadgesOrdem();
       atualizarContadores(obterFiltrados());
     }
+    salvarOrdemSelecao();
   }
 
   function aoSairPrecoOferta(key, inputEl) {
@@ -1763,13 +1840,16 @@
     const val = raw ? parsePreco(raw) : prod.preco;
     precosOferta.set(key, val);
     inputEl.value = fmtMoeda(val);
+    salvarOrdemSelecao();
   }
 
   function toggleTodosVisiveis(marcar) {
     const filtrados = obterFiltrados();
     filtrados.forEach(p => {
       if (marcar) {
-        selecionados.set(p._key, p);
+        if (!selecionados.has(p._key)) {
+          selecionados.set(p._key, p);
+        }
         if (!precosOferta.has(p._key)) {
           precosOferta.set(p._key, p.preco);
         }
@@ -1777,21 +1857,26 @@
         selecionados.delete(p._key);
       }
     });
+    salvarOrdemSelecao();
     renderLista();
   }
 
   function selecionarTodosCatalogo() {
     produtos.forEach(p => {
-      selecionados.set(p._key, p);
+      if (!selecionados.has(p._key)) {
+        selecionados.set(p._key, p);
+      }
       if (!precosOferta.has(p._key)) {
         precosOferta.set(p._key, p.preco);
       }
     });
+    salvarOrdemSelecao();
     renderLista();
   }
 
   function limparSelecao() {
     selecionados.clear();
+    salvarOrdemSelecao();
     renderLista();
   }
 
@@ -1953,8 +2038,10 @@
 
     const zapDigits = limparNumeroZap(document.getElementById("cfg-zap").value || ZAP_FIXO);
     salvarConfigsEncarte();
+    salvarOrdemSelecao();
 
-    itensNoCatalogo = produtos.filter(p => selecionados.has(p._key));
+    // PRESERVA EXATAMENTE A ORDEM EM QUE OS PRODUTOS FORAM CLICADOS
+    itensNoCatalogo = Array.from(selecionados.values());
     const rodapeTxt = document.getElementById("cfg-rodape").value.trim().toUpperCase() || "OFERTAS VÁLIDAS ENQUANTO DURAREM OS ESTOQUES.";
 
     let linhasHtml = "";
