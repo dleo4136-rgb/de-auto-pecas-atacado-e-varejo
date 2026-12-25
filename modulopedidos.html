@@ -720,7 +720,7 @@
   async function sincronizarPedidoSupabase(ped) {
     if (!_supabase) return;
     try {
-      await _supabase.from('pedidos').upsert({
+      return await _supabase.from('pedidos').upsert({
         codigo: ped.codigo, data: ped.data, vendedor: ped.vendedor, entrega: ped.entrega,
         cliente_cod: ped.clienteCod, cliente_tabela: ped.clienteTabela, cliente_nome: ped.clienteNome,
         cliente_doc: ped.clienteDoc, cliente_tel: ped.clienteTel, cliente_end: ped.clienteEnd,
@@ -728,7 +728,7 @@
         itens: ped.itens, desconto: ped.desconto, frete: ped.frete, pagamento: ped.pagamento,
         prazos_dias_txt: ped.prazosDiasTxt, parcelas: ped.parcelas, media_dias: ped.mediaDias, obs: ped.obs
       }, { onConflict: 'codigo' });
-    } catch(err) {}
+    } catch(err) { return { error: err }; }
   }
 
   async function excluirPedidoSupabase(codigo) {
@@ -1094,7 +1094,7 @@
     fecharSeletorCliente();
   }
 
-  function abrirSeletorProduto() { document.getElementById("busca-prod-modal").value = ""; renderSeletorProdutos(); document.getElementById("modal-sel-produto").classList.add("open"); }
+  function abrirSeletorProduto() { document.getElementById("busca-prod-modal").value = ""; renderSeletorProdutos(); document.getElementById("modal-sel-produto").classList.add("open"); buscarEstoqueSupabase(); }
   function fecharSeletorProduto() { document.getElementById("modal-sel-produto").classList.remove("open"); }
 
   function renderSeletorProdutos() {
@@ -1220,52 +1220,126 @@
 
   function cancelarForm() { const i = parseInt(document.getElementById("f-idx").value, 10); if (i >= 0 && pedidos[i]) abrirPedido(i); else fecharModal(); }
 
-  // SALVAR PEDIDO COM VERIFICAÇÃO E BAIXA AUTOMÁTICA DE ESTOQUE NO SUPABASE
+  // ESTOQUE: atualiza só a quantidade na cópia local, sem apagar os outros dados do produto
+  function atualizarEstoqueLocal(mapa) {
+    const aplicar = lista => lista.forEach(p => { const k = norm(p.codigo); if (mapa.has(k)) p.estoque = mapa.get(k); });
+    const local = lerStorageJSON("dade_prod_simples_v4");
+    if (Array.isArray(local)) { aplicar(local); gravarStorageJSON("dade_prod_simples_v4", local); }
+    aplicar(produtosCache);
+  }
+
+  async function buscarEstoqueSupabase() {
+    if (!_supabase) return;
+    try {
+      const { data, error } = await _supabase.from('produtos').select('codigo,estoque');
+      if (error || !Array.isArray(data)) return;
+      atualizarEstoqueLocal(new Map(data.map(p => [norm(p.codigo), p.estoque])));
+      if (document.getElementById("modal-sel-produto").classList.contains("open")) renderSeletorProdutos();
+    } catch(e) {}
+  }
+
+  // saida > 0 retira do estoque; saida < 0 devolve. Só grava se ninguém alterou o número no meio do caminho.
+  async function ajustarEstoque(codigo, descricao, saida) {
+    for (let tentativa = 0; tentativa < 5; tentativa++) {
+      const { data: prod, error } = await _supabase.from('produtos').select('codigo,estoque').eq('codigo', codigo).maybeSingle();
+      if (error) throw new Error(`Erro ao consultar o estoque de "${descricao}": ${error.message}`);
+      if (!prod) {
+        if (saida < 0) return;
+        throw new Error(`Produto "${descricao}" (Código: ${codigo}) não foi encontrado na tabela 'produtos' do Supabase.`);
+      }
+      const atual = Number(prod.estoque) || 0;
+      if (saida > 0 && atual < saida) throw new Error(`ATENÇÃO: Estoque insuficiente para o produto "${descricao}"!\nEstoque atual no Supabase: ${atual}\nQuantidade a retirar: ${saida}`);
+      let gravacao = _supabase.from('produtos').update({ estoque: atual - saida }).eq('codigo', codigo);
+      gravacao = prod.estoque === null ? gravacao.is('estoque', null) : gravacao.eq('estoque', prod.estoque);
+      const { data: gravado, error: erroGravar } = await gravacao.select('codigo');
+      if (erroGravar) throw new Error(`Erro ao gravar o estoque de "${descricao}": ${erroGravar.message}`);
+      if (gravado && gravado.length) { atualizarEstoqueLocal(new Map([[norm(codigo), atual - saida]])); return true; }
+    }
+    throw new Error(`Não foi possível gravar o estoque de "${descricao}" no Supabase. Verifique a permissão de UPDATE da tabela 'produtos'.`);
+  }
+
+  function diferencaDeItens(antigos, novos) {
+    const mapa = new Map();
+    const somar = (lista, sinal) => (lista || []).forEach(it => {
+      const k = norm(it.codigo);
+      const reg = mapa.get(k) || { codigo: it.codigo, descricao: it.descricao, saida: 0 };
+      reg.saida += sinal * (Number(it.qtd) || 0);
+      mapa.set(k, reg);
+    });
+    somar(novos, 1); somar(antigos, -1);
+    return Array.from(mapa.values()).filter(r => r.saida !== 0);
+  }
+
+  async function desfazerEstoque(feitos) {
+    const falhas = [];
+    for (const r of feitos) {
+      try { await ajustarEstoque(r.codigo, r.descricao, -r.saida); } catch(e) { falhas.push(r.codigo); }
+    }
+    if (falhas.length) alert(`CONFIRA O ESTOQUE NO SUPABASE DOS CÓDIGOS: ${falhas.join(", ")}`);
+  }
+
+  async function gravarPedidoComEstoque(novo, original) {
+    const feitos = [];
+    try {
+      const trocouNumero = original && norm(original.codigo) !== norm(novo.codigo);
+      if (!original || trocouNumero) {
+        const { data: existe, error } = await _supabase.from('pedidos').select('codigo').eq('codigo', novo.codigo).limit(1);
+        if (error) throw new Error(`Erro ao consultar os pedidos: ${error.message}`);
+        if (existe && existe.length) {
+          const { data: todos } = await _supabase.from('pedidos').select('codigo');
+          const maior = (todos || []).concat(pedidos).reduce((m, p) => Math.max(m, numPedidoOrdem(p.codigo)), -1);
+          const prox = String(maior + 1).padStart(3, "0");
+          document.getElementById("f-cod").value = prox;
+          alert(`O PEDIDO Nº ${novo.codigo} JÁ EXISTE (GRAVADO EM OUTRO APARELHO). O NÚMERO FOI TROCADO PARA ${prox}. CLIQUE EM SALVAR NOVAMENTE.`);
+          return false;
+        }
+      }
+
+      let antigos = [];
+      if (original) {
+        const { data: gravado, error } = await _supabase.from('pedidos').select('itens').eq('codigo', original.codigo).limit(1);
+        if (error) throw new Error(`Erro ao consultar o pedido: ${error.message}`);
+        if (!gravado || !gravado.length) throw new Error(`O PEDIDO Nº ${original.codigo} NÃO EXISTE MAIS NO SUPABASE (PODE TER SIDO EXCLUÍDO EM OUTRA TELA OU APARELHO). ELE NÃO FOI SALVO. TOQUE EM EXCLUIR PARA TIRÁ-LO DA LISTA, SEM ALTERAR O ESTOQUE.`);
+        antigos = Array.isArray(gravado[0].itens) ? gravado[0].itens : [];
+      }
+
+      // primeiro as saídas (podem faltar), depois as devoluções
+      for (const r of diferencaDeItens(antigos, novo.itens).sort((a, b) => b.saida - a.saida)) {
+        if (await ajustarEstoque(r.codigo, r.descricao, r.saida)) feitos.push(r);
+      }
+
+      const res = await sincronizarPedidoSupabase(novo);
+      if (res && res.error) throw new Error(`O pedido não foi gravado no Supabase: ${res.error.message}`);
+      if (trocouNumero) await excluirPedidoSupabase(original.codigo);
+      return true;
+    } catch (e) {
+      console.error("Erro ao salvar o pedido:", e);
+      await desfazerEstoque(feitos);
+      alert(e.message || "Erro ao salvar o pedido no Supabase.");
+      return false;
+    }
+  }
+
+  let salvandoPedido = false;
   async function salvarForm() {
+    if (salvandoPedido) return;
+    salvandoPedido = true;
+    try { await processarSalvarPedido(); } finally { salvandoPedido = false; }
+  }
+
+  async function processarSalvarPedido() {
     if (!itensForm.length) {
       alert("Adicione pelo menos um produto ao pedido.");
       return;
     }
 
-    // ESTOQUE: só valida e dá baixa quando o pedido é NOVO. Editar e salvar de novo NÃO mexe no estoque.
     const idxEdicaoEstoque = parseInt(document.getElementById("f-idx").value, 10);
-    const ehPedidoNovo = !(idxEdicaoEstoque >= 0 && pedidos[idxEdicaoEstoque]);
 
     // NÚMERO REPETIDO: não deixa salvar (e, portanto, não dá baixa no estoque)
     const codConferido = document.getElementById("f-cod").value.trim().toUpperCase() || proximoNumeroPedido();
     if (pedidos.some((p, k) => k !== idxEdicaoEstoque && norm(p.codigo) === norm(codConferido))) {
       alert(`O PEDIDO Nº ${codConferido} JÁ EXISTE. USE OUTRO NÚMERO (O PRÓXIMO DISPONÍVEL É ${proximoNumeroPedido()}).`);
       return;
-    }
-
-    if (_supabase && ehPedidoNovo) {
-      try {
-        // 1. Verificar estoque suficiente no Supabase para cada item do pedido
-        for (let item of itensForm) {
-          const { data: prodData, error: errBusca } = await _supabase
-            .from('produtos')
-            .select('*')
-            .eq('codigo', item.codigo)
-            .maybeSingle();
-
-          if (errBusca || !prodData) {
-            alert(`Produto "${item.descricao}" (Código: ${item.codigo}) não foi encontrado na tabela 'produtos' do Supabase.`);
-            return;
-          }
-
-          const estoqueAtual = Number(prodData.estoque) || 0;
-          const qtdVendida = Number(item.qtd) || 0;
-
-          if (estoqueAtual < qtdVendida) {
-            alert(`ATENÇÃO: Estoque insuficiente para o produto "${item.descricao}"!\nEstoque atual no Supabase: ${estoqueAtual}\nQuantidade solicitada: ${qtdVendida}`);
-            return; // Impede o fechamento do pedido
-          }
-        }
-      } catch (e) {
-        console.error("Erro ao validar estoque:", e);
-        alert("Erro ao verificar o estoque no Supabase. O pedido não pôde ser salvo.");
-        return;
-      }
     }
 
     const cod = document.getElementById("f-cod").value.trim().toUpperCase() || proximoNumeroPedido();
@@ -1280,43 +1354,21 @@
       clienteDoc: document.getElementById("f-cli-doc").value.trim().toUpperCase(), clienteTel: document.getElementById("f-cli-tel").value.trim().toUpperCase(),
       clienteEnd: document.getElementById("f-cli-end").value.trim().toUpperCase(), clienteBairro: document.getElementById("f-cli-bairro").value.trim().toUpperCase(),
       clienteCidade: document.getElementById("f-cli-cidade").value.trim().toUpperCase(), clienteCep: document.getElementById("f-cli-cep").value.trim().toUpperCase(),
-      itens: itensForm, desconto: parseValor(document.getElementById("f-desconto").value), frete: parseValor(document.getElementById("f-frete").value),
+      itens: itensForm.map(it => ({ ...it })), desconto: parseValor(document.getElementById("f-desconto").value), frete: parseValor(document.getElementById("f-frete").value),
       pagamento: document.getElementById("f-pagamento").value.trim().toUpperCase() || "À VISTA",
       prazosDiasTxt: parcs.map(x => x.dias).join("/"), parcelas: parcs, mediaDias: calcularMediaDias(parcs),
       obs: document.getElementById("f-obs").value.trim().toUpperCase()
     };
 
     const i = parseInt(document.getElementById("f-idx").value, 10);
-    if (i >= 0 && pedidos[i]) pedidos[i] = novo; else pedidos.unshift(novo);
+    const original = (i >= 0 && pedidos[i]) ? pedidos[i] : null;
+
+    // ESTOQUE NO SUPABASE: pedido novo dá saída; correção ajusta só a diferença
+    if (_supabase && !(await gravarPedidoComEstoque(novo, original))) return;
+
+    if (original) pedidos[i] = novo; else pedidos.unshift(novo);
     ordenarPedidos();
     salvarLocal();
-    await sincronizarPedidoSupabase(novo);
-
-    // 2. Subtrair automaticamente a quantidade vendida de cada item diretamente no estoque da tabela 'produtos' do Supabase
-    if (_supabase && ehPedidoNovo) {
-      try {
-        for (let item of itensForm) {
-          const { data: prodData } = await _supabase
-            .from('produtos')
-            .select('estoque')
-            .eq('codigo', item.codigo)
-            .maybeSingle();
-
-          if (prodData) {
-            const estoqueAtual = Number(prodData.estoque) || 0;
-            const novoEstoque = Math.max(0, estoqueAtual - (Number(item.qtd) || 0));
-
-            await _supabase
-              .from('produtos')
-              .update({ estoque: novoEstoque })
-              .eq('codigo', item.codigo);
-          }
-        }
-        await atualizarCachesAuxiliares();
-      } catch (errBaixa) {
-        console.error("Erro ao dar baixa no estoque:", errBaixa);
-      }
-    }
 
     renderLista(); 
     abrirPedido(Math.max(0, pedidos.indexOf(novo)));
@@ -1324,8 +1376,39 @@
 
   async function excluirSelecionado() {
     if (idxAtual < 0 || !pedidos[idxAtual]) return alert("SELECIONE UM PEDIDO.");
+    if (salvandoPedido) return;
     const p = pedidos[idxAtual]; if (!confirm(`EXCLUIR PEDIDO Nº ${p.codigo}?`)) return;
-    pedidos.splice(idxAtual, 1); salvarLocal(); excluirPedidoSupabase(p.codigo); fecharModal(); renderLista();
+    salvandoPedido = true;
+    try {
+      // AS PEÇAS DO PEDIDO EXCLUÍDO VOLTAM PARA O ESTOQUE
+      if (_supabase && !(await excluirPedidoDevolvendoEstoque(p))) return;
+      const k = pedidos.indexOf(p); if (k >= 0) pedidos.splice(k, 1);
+      salvarLocal(); fecharModal(); renderLista();
+    } finally { salvandoPedido = false; }
+  }
+
+  async function excluirPedidoDevolvendoEstoque(p) {
+    try {
+      // só devolve o estoque se o pedido foi mesmo apagado agora (evita devolver duas vezes)
+      const { data: apagados, error } = await _supabase.from('pedidos').delete().eq('codigo', p.codigo).select('itens');
+      if (error) throw new Error(`O pedido não foi excluído no Supabase: ${error.message}`);
+      if (!apagados || !apagados.length) {
+        const { data: existe, error: erroBusca } = await _supabase.from('pedidos').select('codigo').eq('codigo', p.codigo).limit(1);
+        if (erroBusca || (existe && existe.length)) throw new Error("O pedido não foi excluído no Supabase. Verifique a conexão e a permissão de DELETE da tabela 'pedidos'.");
+        alert(`O PEDIDO Nº ${p.codigo} NÃO ESTAVA NO SUPABASE. ELE SERÁ REMOVIDO DESTE APARELHO, SEM ALTERAR O ESTOQUE.`);
+        return true;
+      }
+      const falhas = [];
+      for (const r of diferencaDeItens(apagados[0].itens, [])) {
+        try { await ajustarEstoque(r.codigo, r.descricao, r.saida); } catch(e) { console.error(e); falhas.push(`${r.codigo} (${-r.saida} UN.)`); }
+      }
+      if (falhas.length) alert(`PEDIDO EXCLUÍDO, MAS NÃO FOI POSSÍVEL DEVOLVER AO ESTOQUE: ${falhas.join(", ")}. AJUSTE MANUALMENTE.`);
+      return true;
+    } catch (e) {
+      console.error("Erro ao excluir o pedido:", e);
+      alert(e.message || "Erro ao excluir o pedido no Supabase.");
+      return false;
+    }
   }
 
   function montarFolhaImpressao(p) {
